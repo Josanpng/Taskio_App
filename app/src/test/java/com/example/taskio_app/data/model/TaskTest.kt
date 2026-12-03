@@ -1,0 +1,30 @@
+package com.example.taskio_app.data.model
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class TaskTest {
+
+    @Test
+    fun newTask_hasMediumPriorityByDefault() {
+        val task = Task(
+            title = "Estudar Kotlin"
+        )
+
+        assertEquals(Priority.MEDIUM, task.priority)
+    }
+
+    @Test
+    fun newTask_hasCorrectTitle() {
+        val task = Task(title = "Estudar Kotlin")
+
+        assertEquals("Estudar Kotlin", task.title)
+    }
+
+    @Test
+    fun newTask_isNotCompletedByDefault() {
+        val task = Task(title = "Estudar Kotlin")
+
+        assertEquals(false, task.isCompleted)
+    }
+}
