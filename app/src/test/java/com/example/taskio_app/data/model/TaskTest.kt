@@ -27,4 +27,14 @@ class TaskTest {
 
         assertEquals(false, task.isCompleted)
     }
+
+    @Test
+    fun newTask_canHaveHighPriority() {
+        val task = Task(
+            title = "Finalizar Taskio",
+            priority = Priority.HIGH
+        )
+
+        assertEquals(Priority.HIGH, task.priority)
+    }
 }
