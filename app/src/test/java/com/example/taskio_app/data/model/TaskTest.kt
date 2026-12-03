@@ -37,4 +37,28 @@ class TaskTest {
 
         assertEquals(Priority.HIGH, task.priority)
     }
+
+    @Test
+    fun newTask_canHaveLowPriority() {
+        val task = Task(
+            title = "Comprar pão",
+            priority = Priority.LOW
+        )
+
+        assertEquals(Priority.LOW, task.priority)
+    }
+
+    @Test
+    fun newTask_hasEmptyNotesByDefault() {
+        val task = Task(title = "Estudar Kotlin")
+
+        assertEquals("", task.notes)
+    }
+
+    @Test
+    fun newTask_hasEmptyCategoryByDefault() {
+        val task = Task(title = "Estudar Kotlin")
+
+        assertEquals("", task.category)
+    }
 }
