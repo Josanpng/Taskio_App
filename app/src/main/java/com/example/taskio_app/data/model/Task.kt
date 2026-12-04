@@ -10,8 +10,15 @@ data class Task(
     val isCompleted: Boolean = false,
     val createdAt: Long = System.currentTimeMillis()
 ) {
-
     fun toggleCompletion(): Task {
         return copy(isCompleted = !isCompleted)
+    }
+} // Fecha a classe Task aqui
+
+fun validateTaskTitle(title: String): String? {
+    return if (title.trim().isEmpty()) {
+        "O título é obrigatório."
+    } else {
+        null
     }
 }

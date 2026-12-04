@@ -112,4 +112,62 @@ class TaskTest {
         assertEquals(true, task.isCompleted)
     }
 
+    @Test
+    fun emptyTitle_shouldReturnError() {
+        val result = validateTaskTitle("")
+
+        assertEquals("O título é obrigatório.", result)
+    }
+
+    @Test
+    fun blankTitle_shouldReturnError() {
+        val result = validateTaskTitle("   ")
+
+        assertEquals("O título é obrigatório.", result)
+    }
+
+    @Test
+    fun validTitle_shouldReturnNull() {
+        val result = validateTaskTitle("Comprar pão")
+
+        assertEquals(null, result)
+    }
+
+    @Test
+    fun editingTask_shouldKeepSameIdAndCreationDate() {
+        val originalTask = Task(
+            id = 10,
+            title = "Estudar Kotlin",
+            createdAt = 1000L
+        )
+
+        val editedTask = originalTask.copy(
+            title = "Estudar Android"
+        )
+
+        assertEquals(10, editedTask.id)
+        assertEquals(1000L, editedTask.createdAt)
+        assertEquals("Estudar Android", editedTask.title)
+    }
+
+    @Test
+    fun editingTask_shouldPreserveUnchangedFields() {
+        val originalTask = Task(
+            id = 10,
+            title = "Estudar Kotlin",
+            notes = "Capítulo 2",
+            priority = Priority.HIGH,
+            category = "Estudos",
+            isCompleted = true
+        )
+
+        val editedTask = originalTask.copy(
+            title = "Estudar Android"
+        )
+
+        assertEquals("Capítulo 2", editedTask.notes)
+        assertEquals(Priority.HIGH, editedTask.priority)
+        assertEquals("Estudos", editedTask.category)
+        assertEquals(true, editedTask.isCompleted)
+    }
 }
