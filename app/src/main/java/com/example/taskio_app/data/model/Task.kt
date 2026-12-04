@@ -9,4 +9,9 @@ data class Task(
     val category: String = "",
     val isCompleted: Boolean = false,
     val createdAt: Long = System.currentTimeMillis()
-)
+) {
+
+    fun toggleCompletion(): Task {
+        return copy(isCompleted = !isCompleted)
+    }
+}

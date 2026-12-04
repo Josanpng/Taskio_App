@@ -61,4 +61,55 @@ class TaskTest {
 
         assertEquals("", task.category)
     }
+
+    @Test
+    fun task_canBeMarkedAsCompleted() {
+        val task = Task(title = "Estudar Kotlin")
+
+        val completedTask = task.copy(
+            isCompleted = true
+        )
+
+        assertEquals(true, completedTask.isCompleted)
+        assertEquals(false, task.isCompleted)
+    }
+
+    @Test
+    fun task_canBeReopened() {
+        val task = Task(
+            title = "Estudar Kotlin",
+            isCompleted = true
+        )
+
+        val reopenedTask = task.copy(
+            isCompleted = false
+        )
+
+        assertEquals(false, reopenedTask.isCompleted)
+        assertEquals(true, task.isCompleted)
+    }
+
+    @Test
+    fun toggleCompletion_marksTaskAsCompleted() {
+        val task = Task(title = "Estudar Kotlin")
+
+        val updatedTask = task.toggleCompletion()
+
+        assertEquals(true, updatedTask.isCompleted)
+        assertEquals(false, task.isCompleted)
+    }
+
+    @Test
+    fun toggleCompletion_reopensCompletedTask() {
+        val task = Task(
+            title = "Estudar Kotlin",
+            isCompleted = true
+        )
+
+        val updatedTask = task.toggleCompletion()
+
+        assertEquals(false, updatedTask.isCompleted)
+        assertEquals(true, task.isCompleted)
+    }
+
 }
