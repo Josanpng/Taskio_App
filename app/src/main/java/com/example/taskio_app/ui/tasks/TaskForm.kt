@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -61,25 +62,39 @@ fun TaskForm(
         Text("Prioridade")
 
         Row {
-            Button(onClick = { priority = Priority.LOW }) {
+            Button(
+                onClick = { priority = Priority.LOW }
+            ) {
                 Text("Baixa")
             }
 
-            Button(onClick = { priority = Priority.MEDIUM }) {
+            Button(
+                onClick = { priority = Priority.MEDIUM }
+            ) {
                 Text("Média")
             }
 
-            Button(onClick = { priority = Priority.HIGH }) {
+            Button(
+                onClick = { priority = Priority.HIGH }
+            ) {
                 Text("Alta")
             }
         }
 
-        Text("Selecionada: ${priority.name}")
+        val priorityLabel = when (priority) {
+            Priority.LOW -> "Baixa"
+            Priority.MEDIUM -> "Média"
+            Priority.HIGH -> "Alta"
+        }
+
+        Text(
+            text = "Selecionada: $priorityLabel"
+        )
 
         if (errorMessage != null) {
             Text(
                 text = errorMessage!!,
-                color = androidx.compose.material3.MaterialTheme.colorScheme.error
+                color = MaterialTheme.colorScheme.error
             )
         }
 

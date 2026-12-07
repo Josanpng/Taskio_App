@@ -25,6 +25,12 @@ fun TaskItem(
         Priority.HIGH -> Color(0xFFC62828)
     }
 
+    val priorityLabel = when (task.priority) {
+        Priority.LOW -> "Baixa"
+        Priority.MEDIUM -> "Média"
+        Priority.HIGH -> "Alta"
+    }
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -68,10 +74,23 @@ fun TaskItem(
                 }
 
                 Text(
-                    text = "Prioridade: ${task.priority.name}",
+                    text = "Prioridade: $priorityLabel",
                     color = priorityColor,
                     style = MaterialTheme.typography.labelLarge
                 )
+
+                if (task.isCompleted) {
+                    Text(
+                        text = "Concluída",
+                        color = Color(0xFF2E7D32),
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                } else {
+                    Text(
+                        text = "Pendente",
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                }
             }
 
             Column(
