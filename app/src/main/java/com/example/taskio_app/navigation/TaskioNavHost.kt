@@ -145,6 +145,7 @@ fun TaskioNavHost() {
                     TaskListScreen(
 
                         tasks = filteredTasks,
+                        allTasks = tasks,
 
                         onCreateTask = {
 
