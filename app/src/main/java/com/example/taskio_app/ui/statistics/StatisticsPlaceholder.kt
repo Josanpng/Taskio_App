@@ -6,12 +6,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.taskio_app.data.model.Task
+import kotlin.math.roundToInt
 
 @Composable
 fun StatisticsPlaceholder(
     tasks: List<Task>,
     onViewOverdueTasks: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    currentTime: Long = System.currentTimeMillis()
 ) {
 
     val total = tasks.size
@@ -24,7 +26,7 @@ fun StatisticsPlaceholder(
         !it.isCompleted
     }
 
-    val now = System.currentTimeMillis()
+    val now = currentTime
 
     val overdue = tasks.count { task ->
         !task.isCompleted &&
@@ -57,7 +59,7 @@ fun StatisticsPlaceholder(
 
         Text("Atrasadas: $overdue")
 
-        Text("Conclusão: ${(progress * 100).toInt()}%")
+        Text("Conclusão: ${(progress * 100).roundToInt()}%")
 
         LinearProgressIndicator(
             progress = { progress },

@@ -1,36 +1,43 @@
+
 package com.example.taskio_app.navigation
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.example.taskio_app.data.model.Task
 import com.example.taskio_app.ui.components.TaskioBottomBar
 import com.example.taskio_app.ui.statistics.StatisticsPlaceholder
 import com.example.taskio_app.ui.tasks.TaskEditForm
 import com.example.taskio_app.ui.tasks.TaskForm
 import com.example.taskio_app.ui.tasks.TaskListScreen
+import com.example.taskio_app.ui.viewmodel.TaskUiState
+import com.example.taskio_app.ui.viewmodel.TaskViewModel
 
 @Composable
-fun TaskioNavHost() {
+fun TaskioNavHost(
+    viewModel: TaskViewModel
+) {
 
     val navController = rememberNavController()
 
-    var tasks by remember {
-        mutableStateOf(emptyList<Task>())
-    }
+    val uiState by viewModel.uiState
+        .collectAsStateWithLifecycle()
 
-    var nextTaskId by remember {
-        mutableIntStateOf(1)
+    val snackbarHostState = remember {
+        SnackbarHostState()
     }
 
     val backStackEntry by
@@ -43,11 +50,44 @@ fun TaskioNavHost() {
         currentRoute == Screen.Tasks.route ||
                 currentRoute == Screen.Statistics.route
 
+    // Bloqueia o retorno durante uma gravação
+
+    BackHandler(
+        enabled = uiState.isSaving
+    ) {
+        // Aguarda a conclusão da operação.
+    }
+
+    // Exibição dos erros de persistência
+
+    LaunchedEffect(uiState.operationError) {
+
+        val message = uiState.operationError
+
+        if (message != null) {
+
+            snackbarHostState.showSnackbar(message)
+
+            viewModel.clearError()
+        }
+    }
+
+    // Atualização temporal durante a navegação
+
+    LaunchedEffect(backStackEntry) {
+        viewModel.refreshTime()
+    }
+
     fun navigateToTasks(filter: String = "all") {
+
+        if (viewModel.uiState.value.isSaving) {
+            return
+        }
 
         navController.navigate(
             Screen.Tasks.createRoute(filter)
         ) {
+
             popUpTo(
                 navController.graph.startDestinationId
             ) {
@@ -59,11 +99,17 @@ fun TaskioNavHost() {
     }
 
     Scaffold(
+
+        snackbarHost = {
+            SnackbarHost(snackbarHostState)
+        },
+
         bottomBar = {
 
             if (showBottomBar) {
 
                 TaskioBottomBar(
+
                     currentRoute = currentRoute,
 
                     onTasksClick = {
@@ -72,251 +118,498 @@ fun TaskioNavHost() {
 
                     onStatisticsClick = {
 
-                        navController.navigate(
-                            Screen.Statistics.route
-                        ) {
-                            popUpTo(
-                                navController.graph.startDestinationId
-                            )
+                        if (!viewModel.uiState.value.isSaving) {
 
-                            launchSingleTop = true
+                            navController.navigate(
+                                Screen.Statistics.route
+                            ) {
+
+                                popUpTo(
+                                    navController.graph
+                                        .startDestinationId
+                                )
+
+                                launchSingleTop = true
+                            }
                         }
                     }
                 )
             }
         }
+
     ) { innerPadding ->
 
         NavHost(
+
             navController = navController,
+
             startDestination = Screen.Tasks.route,
+
             modifier = Modifier.padding(innerPadding)
+
         ) {
 
+            // ========================================
+            // LISTAGEM DE TAREFAS
+            // ========================================
+
             composable(
+
                 route = Screen.Tasks.route,
 
                 arguments = listOf(
+
                     navArgument("filter") {
+
                         type = NavType.StringType
+
                         defaultValue = "all"
                     }
                 )
+
             ) { entry ->
 
-                val filter =
-                    entry.arguments?.getString("filter") ?: "all"
+                val state = uiState
 
-                val now = System.currentTimeMillis()
-
-                val filteredTasks = when (filter) {
-
-                    "pending" -> tasks.filter {
-                        !it.isCompleted
-                    }
-
-                    "completed" -> tasks.filter {
-                        it.isCompleted
-                    }
-
-                    "overdue" -> tasks.filter { task ->
-                        !task.isCompleted &&
-                                task.dueDate?.let { it < now } == true
-                    }
-
-                    else -> tasks
-                }
-
-                Column(
-                    modifier = Modifier.fillMaxSize()
+                TaskDataContent(
+                    state = state,
+                    onRetry = viewModel::retryLoad
                 ) {
 
-                    if (filter != "all") {
+                    val tasks = state.tasks
 
-                        TextButton(
-                            onClick = {
-                                navigateToTasks()
-                            }
-                        ) {
-                            Text("Mostrar todas as tarefas")
+                    val filter =
+                        entry.arguments?.getString("filter")
+                            ?: "all"
+
+                    val now = state.currentTime
+
+                    val filteredTasks = when (filter) {
+
+                        "pending" -> tasks.filter {
+                            !it.isCompleted
                         }
+
+                        "completed" -> tasks.filter {
+                            it.isCompleted
+                        }
+
+                        "overdue" -> tasks.filter { task ->
+
+                            !task.isCompleted &&
+                                    task.dueDate?.let {
+                                        it < now
+                                    } == true
+                        }
+
+                        else -> tasks
                     }
 
-                    TaskListScreen(
+                    Column(
+                        modifier = Modifier.fillMaxSize()
+                    ) {
 
-                        tasks = filteredTasks,
-                        allTasks = tasks,
+                        if (state.isSaving) {
 
-                        onCreateTask = {
+                            LinearProgressIndicator(
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
 
-                            navController.navigate(
-                                Screen.CreateTask.route
-                            ) {
-                                launchSingleTop = true
-                            }
-                        },
+                        if (filter != "all") {
 
-                        onEditTask = { taskId ->
+                            TextButton(
 
-                            navController.navigate(
-                                Screen.EditTask.createRoute(taskId)
-                            ) {
-                                launchSingleTop = true
-                            }
-                        },
+                                enabled = !state.isSaving,
 
-                        onDeleteTask = { taskId ->
-
-                            tasks = tasks.filterNot {
-                                it.id == taskId
-                            }
-                        },
-
-                        onToggleCompletion = { taskId ->
-
-                            tasks = tasks.map { task ->
-
-                                if (task.id == taskId) {
-                                    task.toggleCompletion()
-                                } else {
-                                    task
+                                onClick = {
+                                    navigateToTasks()
                                 }
-                            }
-                        },
 
-                        modifier = Modifier.weight(1f)
-                    )
+                            ) {
+                                Text("Mostrar todas as tarefas")
+                            }
+                        }
+
+                        TaskListScreen(
+
+                            tasks = filteredTasks,
+
+                            allTasks = tasks,
+
+                            onCreateTask = {
+
+                                if (!viewModel.uiState.value.isSaving) {
+
+                                    viewModel.clearError()
+
+                                    navController.navigate(
+                                        Screen.CreateTask.route
+                                    ) {
+                                        launchSingleTop = true
+                                    }
+                                }
+                            },
+
+                            onEditTask = { taskId ->
+
+                                if (!viewModel.uiState.value.isSaving) {
+
+                                    viewModel.clearError()
+
+                                    navController.navigate(
+                                        Screen.EditTask.createRoute(
+                                            taskId
+                                        )
+                                    ) {
+                                        launchSingleTop = true
+                                    }
+                                }
+                            },
+
+                            onDeleteTask = { taskId ->
+
+                                viewModel.deleteTask(taskId)
+                            },
+
+                            onToggleCompletion = { taskId ->
+
+                                viewModel.toggleTaskCompletion(
+                                    taskId
+                                )
+                            },
+
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
                 }
             }
+
+            // ========================================
+            // CRIAÇÃO DE TAREFAS
+            // ========================================
 
             composable(
                 route = Screen.CreateTask.route
-            ) {
-
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                ) {
-
-                    TextButton(
-                        onClick = {
-                            navController.popBackStack()
-                        }
-                    ) {
-                        Text("Voltar")
-                    }
-
-                    Text(
-                        text = "Nova tarefa",
-                        style =
-                            MaterialTheme.typography.headlineMedium,
-                        modifier = Modifier.padding(16.dp)
-                    )
-
-                    TaskForm(
-                        onTaskCreated = { task ->
-
-                            tasks = tasks + task.copy(
-                                id = nextTaskId
-                            )
-
-                            nextTaskId++
-
-                            navController.popBackStack()
-                        }
-                    )
-                }
-            }
-
-            composable(
-                route = Screen.EditTask.route,
-
-                arguments = listOf(
-                    navArgument("taskId") {
-                        type = NavType.IntType
-                    }
-                )
             ) { entry ->
 
-                val taskId =
-                    entry.arguments?.getInt("taskId")
+                val state = uiState
 
-                val selectedTask = tasks.find {
-                    it.id == taskId
-                }
-
-                if (selectedTask != null) {
+                TaskDataContent(
+                    state = state,
+                    onRetry = viewModel::retryLoad
+                ) {
 
                     Column(
+
                         modifier = Modifier
                             .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
+                            .verticalScroll(
+                                rememberScrollState()
+                            )
+
                     ) {
 
+                        TextButton(
+
+                            enabled = !state.isSaving,
+
+                            onClick = {
+
+                                if (!viewModel.uiState.value.isSaving) {
+
+                                    viewModel.clearError()
+
+                                    navController.popBackStack()
+                                }
+                            }
+
+                        ) {
+                            Text("Voltar")
+                        }
+
                         Text(
-                            text = "Editar tarefa",
-                            style =
-                                MaterialTheme.typography.headlineMedium,
+
+                            text = "Nova tarefa",
+
+                            style = MaterialTheme
+                                .typography
+                                .headlineMedium,
+
                             modifier = Modifier.padding(16.dp)
                         )
 
-                        TaskEditForm(
+                        if (state.isSaving) {
 
-                            task = selectedTask,
+                            LinearProgressIndicator(
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
 
-                            onTaskUpdated = { updatedTask ->
+                        TaskForm(
 
-                                tasks = tasks.map { task ->
+                            isSaving = state.isSaving,
 
-                                    if (task.id == selectedTask.id) {
-                                        updatedTask
-                                    } else {
-                                        task
+                            onTaskCreated = { task ->
+
+                                viewModel.createTask(task) {
+
+                                    if (
+                                        navController
+                                            .currentBackStackEntry
+                                        == entry &&
+                                        entry.lifecycle.currentState
+                                            .isAtLeast(
+                                                Lifecycle.State.RESUMED
+                                            )
+                                    ) {
+
+                                        navController.popBackStack()
                                     }
                                 }
-
-                                navController.popBackStack()
-                            },
-
-                            onCancel = {
-                                navController.popBackStack()
                             }
                         )
                     }
+                }
+            }
 
-                } else {
+            // ========================================
+            // EDIÇÃO DE TAREFAS
+            // ========================================
 
-                    Column(
-                        modifier = Modifier.padding(16.dp)
-                    ) {
+            composable(
 
-                        Text("Tarefa não encontrada.")
+                route = Screen.EditTask.route,
 
-                        Button(
-                            onClick = {
-                                navigateToTasks()
-                            }
+                arguments = listOf(
+
+                    navArgument("taskId") {
+
+                        type = NavType.IntType
+                    }
+                )
+
+            ) { entry ->
+
+                val state = uiState
+
+                TaskDataContent(
+                    state = state,
+                    onRetry = viewModel::retryLoad
+                ) {
+
+                    val taskId =
+                        entry.arguments?.getInt("taskId")
+
+                    val selectedTask =
+                        state.tasks.find {
+                            it.id == taskId
+                        }
+
+                    if (selectedTask != null) {
+
+                        Column(
+
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .verticalScroll(
+                                    rememberScrollState()
+                                )
+
                         ) {
-                            Text("Voltar para tarefas")
+
+                            Text(
+
+                                text = "Editar tarefa",
+
+                                style = MaterialTheme
+                                    .typography
+                                    .headlineMedium,
+
+                                modifier = Modifier.padding(16.dp)
+                            )
+
+                            if (state.isSaving) {
+
+                                LinearProgressIndicator(
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+
+                            TaskEditForm(
+
+                                task = selectedTask,
+
+                                isSaving = state.isSaving,
+
+                                onTaskUpdated = { updatedTask ->
+
+                                    viewModel.updateTask(
+                                        updatedTask
+                                    ) {
+
+                                        if (
+                                            navController
+                                                .currentBackStackEntry
+                                            == entry &&
+                                            entry.lifecycle.currentState
+                                                .isAtLeast(
+                                                    Lifecycle.State.RESUMED
+                                                )
+                                        ) {
+
+                                            navController.popBackStack()
+                                        }
+                                    }
+                                },
+
+                                onCancel = {
+
+                                    if (!viewModel.uiState.value.isSaving) {
+
+                                        viewModel.clearError()
+
+                                        navController.popBackStack()
+                                    }
+                                }
+                            )
+                        }
+
+                    } else {
+
+                        Column(
+
+                            modifier = Modifier.padding(16.dp)
+
+                        ) {
+
+                            Text("Tarefa não encontrada.")
+
+                            Button(
+
+                                onClick = {
+                                    navigateToTasks()
+                                }
+
+                            ) {
+                                Text("Voltar para tarefas")
+                            }
                         }
                     }
                 }
             }
+
+            // ========================================
+            // ESTATÍSTICAS
+            // ========================================
 
             composable(
                 route = Screen.Statistics.route
             ) {
 
-                StatisticsPlaceholder(
+                val state = uiState
 
-                    tasks = tasks,
+                TaskDataContent(
+                    state = state,
+                    onRetry = viewModel::retryLoad
+                ) {
 
-                    onViewOverdueTasks = {
-                        navigateToTasks("overdue")
-                    }
-                )
+                    StatisticsPlaceholder(
+
+                        tasks = state.tasks,
+
+                        currentTime = state.currentTime,
+
+                        onViewOverdueTasks = {
+
+                            navigateToTasks("overdue")
+                        }
+                    )
+                }
             }
         }
+    }
+}
+
+// ========================================
+// ESTADOS DE CARREGAMENTO E ERRO
+// ========================================
+
+@Composable
+private fun TaskDataContent(
+
+    state: TaskUiState,
+
+    onRetry: () -> Unit,
+
+    content: @Composable () -> Unit
+
+) {
+
+    when {
+
+        state.isLoading -> {
+
+            Box(
+
+                modifier = Modifier.fillMaxSize(),
+
+                contentAlignment = Alignment.Center
+
+            ) {
+
+                Column(
+
+                    horizontalAlignment =
+                        Alignment.CenterHorizontally,
+
+                    verticalArrangement =
+                        Arrangement.spacedBy(12.dp)
+
+                ) {
+
+                    CircularProgressIndicator()
+
+                    Text("Carregando tarefas...")
+                }
+            }
+        }
+
+        state.loadError != null -> {
+
+            Column(
+
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(24.dp),
+
+                horizontalAlignment =
+                    Alignment.CenterHorizontally,
+
+                verticalArrangement =
+                    Arrangement.Center
+
+            ) {
+
+                Text(
+
+                    text = state.loadError,
+
+                    color = MaterialTheme.colorScheme.error
+                )
+
+                Spacer(
+                    modifier = Modifier.height(16.dp)
+                )
+
+                Button(
+                    onClick = onRetry
+                ) {
+                    Text("Tentar novamente")
+                }
+            }
+        }
+
+        else -> content()
     }
 }
