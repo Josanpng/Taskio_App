@@ -11,6 +11,9 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.example.taskio_app.data.model.Priority
 import com.example.taskio_app.data.model.Task
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 
 @Composable
 fun TaskItem(
@@ -19,6 +22,18 @@ fun TaskItem(
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
+    val today = LocalDate.now()
+
+    val dueDate = task.dueDate?.let {
+        Instant.ofEpochMilli(it)
+            .atZone(ZoneId.systemDefault())
+            .toLocalDate()
+    }
+
+    val isOverdue = !task.isCompleted &&
+            dueDate != null &&
+            dueDate.isBefore(today)
+
     val priorityColor = when (task.priority) {
         Priority.LOW -> Color(0xFF2E7D32)
         Priority.MEDIUM -> Color(0xFFF9A825)
@@ -29,6 +44,18 @@ fun TaskItem(
         Priority.LOW -> "Baixa"
         Priority.MEDIUM -> "Média"
         Priority.HIGH -> "Alta"
+    }
+
+    val statusLabel = when {
+        task.isCompleted -> "Concluída"
+        isOverdue -> "Atrasada"
+        else -> "Pendente"
+    }
+
+    val statusColor = when {
+        task.isCompleted -> Color(0xFF2E7D32)
+        isOverdue -> Color(0xFFC62828)
+        else -> MaterialTheme.colorScheme.onSurface
     }
 
     Card(
@@ -65,32 +92,17 @@ fun TaskItem(
                     }
                 )
 
-                if (task.notes.isNotBlank()) {
-                    Text("Descrição: ${task.notes}")
-                }
-
-                if (task.category.isNotBlank()) {
-                    Text("Categoria: ${task.category}")
-                }
-
                 Text(
                     text = "Prioridade: $priorityLabel",
                     color = priorityColor,
                     style = MaterialTheme.typography.labelLarge
                 )
 
-                if (task.isCompleted) {
-                    Text(
-                        text = "Concluída",
-                        color = Color(0xFF2E7D32),
-                        style = MaterialTheme.typography.labelMedium
-                    )
-                } else {
-                    Text(
-                        text = "Pendente",
-                        style = MaterialTheme.typography.labelMedium
-                    )
-                }
+                Text(
+                    text = statusLabel,
+                    color = statusColor,
+                    style = MaterialTheme.typography.labelMedium
+                )
             }
 
             Column(

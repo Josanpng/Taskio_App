@@ -1,3 +1,4 @@
+
 package com.example.taskio_app.navigation
 
 sealed class Screen(val route: String) {
@@ -10,6 +11,8 @@ sealed class Screen(val route: String) {
             return "$BASE_ROUTE?filter=$filter"
         }
     }
+
+    data object Calendar : Screen("calendar")
 
     data object Statistics : Screen("statistics")
 
