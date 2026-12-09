@@ -1,17 +1,10 @@
 
 package com.example.taskio_app.ui.tasks
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.taskio_app.data.model.Priority
@@ -21,25 +14,26 @@ import com.example.taskio_app.data.model.Task
 fun TaskEditForm(
     task: Task,
     onTaskUpdated: (Task) -> Unit,
-    onCancel: () -> Unit
+    onCancel: () -> Unit,
+    isSaving: Boolean = false
 ) {
-    var title by remember(task.id) {
+    var title by rememberSaveable(task.id) {
         mutableStateOf(task.title)
     }
 
-    var notes by remember(task.id) {
+    var notes by rememberSaveable(task.id) {
         mutableStateOf(task.notes)
     }
 
-    var category by remember(task.id) {
+    var category by rememberSaveable(task.id) {
         mutableStateOf(task.category)
     }
 
-    var priority by remember(task.id) {
+    var priority by rememberSaveable(task.id) {
         mutableStateOf(task.priority)
     }
 
-    var errorMessage by remember {
+    var errorMessage by rememberSaveable(task.id) {
         mutableStateOf<String?>(null)
     }
 
@@ -58,7 +52,10 @@ fun TaskEditForm(
                 title = it
                 errorMessage = null
             },
-            label = { Text("Título da tarefa") },
+            enabled = !isSaving,
+            label = {
+                Text("Título da tarefa")
+            },
             isError = errorMessage != null,
             modifier = Modifier.fillMaxWidth(),
             singleLine = true
@@ -66,15 +63,25 @@ fun TaskEditForm(
 
         OutlinedTextField(
             value = notes,
-            onValueChange = { notes = it },
-            label = { Text("Descrição") },
+            onValueChange = {
+                notes = it
+            },
+            enabled = !isSaving,
+            label = {
+                Text("Descrição")
+            },
             modifier = Modifier.fillMaxWidth()
         )
 
         OutlinedTextField(
             value = category,
-            onValueChange = { category = it },
-            label = { Text("Categoria") },
+            onValueChange = {
+                category = it
+            },
+            enabled = !isSaving,
+            label = {
+                Text("Categoria")
+            },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true
         )
@@ -85,19 +92,28 @@ fun TaskEditForm(
 
         Row {
             Button(
-                onClick = { priority = Priority.LOW }
+                enabled = !isSaving,
+                onClick = {
+                    priority = Priority.LOW
+                }
             ) {
                 Text("Baixa")
             }
 
             Button(
-                onClick = { priority = Priority.MEDIUM }
+                enabled = !isSaving,
+                onClick = {
+                    priority = Priority.MEDIUM
+                }
             ) {
                 Text("Média")
             }
 
             Button(
-                onClick = { priority = Priority.HIGH }
+                enabled = !isSaving,
+                onClick = {
+                    priority = Priority.HIGH
+                }
             ) {
                 Text("Alta")
             }
@@ -105,9 +121,9 @@ fun TaskEditForm(
 
         Text("Selecionada: $priorityLabel")
 
-        if (errorMessage != null) {
+        errorMessage?.let { message ->
             Text(
-                text = errorMessage!!,
+                text = message,
                 color = MaterialTheme.colorScheme.error
             )
         }
@@ -115,10 +131,13 @@ fun TaskEditForm(
         Spacer(modifier = Modifier.height(16.dp))
 
         Button(
+            enabled = !isSaving,
             onClick = {
                 if (title.isBlank()) {
                     errorMessage = "O título é obrigatório."
                 } else {
+                    errorMessage = null
+
                     onTaskUpdated(
                         task.copy(
                             title = title.trim(),
@@ -131,10 +150,17 @@ fun TaskEditForm(
             },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Guardar alterações")
+            Text(
+                if (isSaving) {
+                    "Salvando..."
+                } else {
+                    "Guardar alterações"
+                }
+            )
         }
 
         Button(
+            enabled = !isSaving,
             onClick = onCancel,
             modifier = Modifier.fillMaxWidth()
         ) {

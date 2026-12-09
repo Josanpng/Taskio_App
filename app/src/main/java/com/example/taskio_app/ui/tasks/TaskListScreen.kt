@@ -14,6 +14,7 @@ import com.example.taskio_app.data.model.Task
 @Composable
 fun TaskListScreen(
     tasks: List<Task>,
+    allTasks: List<Task>,
     onCreateTask: () -> Unit,
     onEditTask: (Int) -> Unit,
     onDeleteTask: (Int) -> Unit,
@@ -37,9 +38,9 @@ fun TaskListScreen(
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = "Total: ${tasks.size} | " +
-                    "Pendentes: ${tasks.count { !it.isCompleted }} | " +
-                    "Concluídas: ${tasks.count { it.isCompleted }}",
+            text = "Total: ${allTasks.size} | " +
+                    "Pendentes: ${allTasks.count { !it.isCompleted }} | " +
+                    "Concluídas: ${allTasks.count { it.isCompleted }}",
             style = MaterialTheme.typography.bodyMedium
         )
 

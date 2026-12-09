@@ -1,17 +1,10 @@
 
 package com.example.taskio_app.ui.tasks
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.taskio_app.data.model.Priority
@@ -19,13 +12,28 @@ import com.example.taskio_app.data.model.Task
 
 @Composable
 fun TaskForm(
-    onTaskCreated: (Task) -> Unit
+    onTaskCreated: (Task) -> Unit,
+    isSaving: Boolean = false
 ) {
-    var title by remember { mutableStateOf("") }
-    var notes by remember { mutableStateOf("") }
-    var category by remember { mutableStateOf("") }
-    var priority by remember { mutableStateOf(Priority.MEDIUM) }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
+    var title by rememberSaveable {
+        mutableStateOf("")
+    }
+
+    var notes by rememberSaveable {
+        mutableStateOf("")
+    }
+
+    var category by rememberSaveable {
+        mutableStateOf("")
+    }
+
+    var priority by rememberSaveable {
+        mutableStateOf(Priority.MEDIUM)
+    }
+
+    var errorMessage by rememberSaveable {
+        mutableStateOf<String?>(null)
+    }
 
     Column(
         modifier = Modifier.padding(16.dp)
@@ -36,7 +44,10 @@ fun TaskForm(
                 title = it
                 errorMessage = null
             },
-            label = { Text("Título da tarefa") },
+            label = {
+                Text("Título da tarefa")
+            },
+            enabled = !isSaving,
             isError = errorMessage != null,
             modifier = Modifier.fillMaxWidth(),
             singleLine = true
@@ -44,15 +55,25 @@ fun TaskForm(
 
         OutlinedTextField(
             value = notes,
-            onValueChange = { notes = it },
-            label = { Text("Descrição") },
+            onValueChange = {
+                notes = it
+            },
+            enabled = !isSaving,
+            label = {
+                Text("Descrição")
+            },
             modifier = Modifier.fillMaxWidth()
         )
 
         OutlinedTextField(
             value = category,
-            onValueChange = { category = it },
-            label = { Text("Categoria") },
+            onValueChange = {
+                category = it
+            },
+            enabled = !isSaving,
+            label = {
+                Text("Categoria")
+            },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true
         )
@@ -63,19 +84,28 @@ fun TaskForm(
 
         Row {
             Button(
-                onClick = { priority = Priority.LOW }
+                enabled = !isSaving,
+                onClick = {
+                    priority = Priority.LOW
+                }
             ) {
                 Text("Baixa")
             }
 
             Button(
-                onClick = { priority = Priority.MEDIUM }
+                enabled = !isSaving,
+                onClick = {
+                    priority = Priority.MEDIUM
+                }
             ) {
                 Text("Média")
             }
 
             Button(
-                onClick = { priority = Priority.HIGH }
+                enabled = !isSaving,
+                onClick = {
+                    priority = Priority.HIGH
+                }
             ) {
                 Text("Alta")
             }
@@ -87,13 +117,11 @@ fun TaskForm(
             Priority.HIGH -> "Alta"
         }
 
-        Text(
-            text = "Selecionada: $priorityLabel"
-        )
+        Text("Selecionada: $priorityLabel")
 
-        if (errorMessage != null) {
+        errorMessage?.let { message ->
             Text(
-                text = errorMessage!!,
+                text = message,
                 color = MaterialTheme.colorScheme.error
             )
         }
@@ -101,10 +129,13 @@ fun TaskForm(
         Spacer(modifier = Modifier.height(16.dp))
 
         Button(
+            enabled = !isSaving,
             onClick = {
                 if (title.isBlank()) {
                     errorMessage = "O título é obrigatório."
                 } else {
+                    errorMessage = null
+
                     val task = Task(
                         title = title.trim(),
                         notes = notes.trim(),
@@ -113,17 +144,17 @@ fun TaskForm(
                     )
 
                     onTaskCreated(task)
-
-                    title = ""
-                    notes = ""
-                    category = ""
-                    priority = Priority.MEDIUM
-                    errorMessage = null
                 }
             },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Criar tarefa")
+            Text(
+                if (isSaving) {
+                    "Salvando..."
+                } else {
+                    "Criar tarefa"
+                }
+            )
         }
     }
 }
