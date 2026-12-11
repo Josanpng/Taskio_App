@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -21,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.taskio_app.data.model.Priority
 import com.example.taskio_app.data.model.Task
@@ -71,140 +73,159 @@ fun TaskItem(
 
     val statusColor = when {
         task.isCompleted -> Color(0xFF2E7D32)
-        isOverdue -> Color(0xFFC62828)
+        isOverdue -> MaterialTheme.colorScheme.error
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 
-    val cardBackground = when {
-        task.isCompleted ->
-            MaterialTheme.colorScheme.surfaceVariant
-
-        isOverdue ->
-            Color(0xFFFFF1F0)
-
-        else ->
-            MaterialTheme.colorScheme.surface
-    }
+    val primaryTextColor =
+        if (task.isCompleted) {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        } else {
+            MaterialTheme.colorScheme.onSurface
+        }
 
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 3.dp),
-        shape = RoundedCornerShape(18.dp),
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(
-            containerColor = cardBackground
+            containerColor = MaterialTheme.colorScheme.surface
         ),
         elevation = CardDefaults.cardElevation(
-            defaultElevation = 1.dp
+            defaultElevation = 2.dp
         )
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-
-            Checkbox(
-                checked = task.isCompleted,
-                onCheckedChange = onCheckedChange
-            )
-
-            Spacer(modifier = Modifier.width(8.dp))
-
+        Column {
             Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(7.dp)
-            ) {
-
-                // TÍTULO
-
-                Text(
-                    text = task.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    textDecoration = if (task.isCompleted) {
-                        TextDecoration.LineThrough
-                    } else {
-                        TextDecoration.None
-                    }
+                modifier = Modifier.padding(
+                    start = 16.dp,
+                    end = 10.dp,
+                    top = 10.dp,
+                    bottom = 6.dp
                 )
-
-                // ETIQUETAS
-
+            ) {
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(7.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = priorityColor.copy(alpha = 0.12f)
-                    ) {
-                        Text(
-                            text = priorityLabel,
-                            modifier = Modifier.padding(
-                                horizontal = 9.dp,
-                                vertical = 4.dp
-                            ),
-                            color = priorityColor,
-                            style = MaterialTheme.typography.labelMedium
-                        )
-                    }
+                    Text(
+                        text = task.title,
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = primaryTextColor,
+                        textDecoration = if (task.isCompleted) {
+                            TextDecoration.LineThrough
+                        } else {
+                            TextDecoration.None
+                        },
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
 
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = statusColor.copy(alpha = 0.10f)
-                    ) {
-                        Text(
-                            text = statusLabel,
-                            modifier = Modifier.padding(
-                                horizontal = 9.dp,
-                                vertical = 4.dp
-                            ),
-                            color = statusColor,
-                            style = MaterialTheme.typography.labelMedium
-                        )
-                    }
+                    Checkbox(
+                        checked = task.isCompleted,
+                        onCheckedChange = onCheckedChange
+                    )
                 }
 
-                // PRAZO
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    TaskTag(
+                        text = "Prioridade $priorityLabel",
+                        foreground = priorityColor,
+                        background = priorityColor.copy(
+                            alpha = if (task.isCompleted) 0.07f else 0.11f
+                        )
+                    )
 
-                Text(
-                    text = "Prazo: ${
-                        task.dueDate?.let {
-                            SimpleDateFormat(
-                                "dd/MM/yyyy",
-                                Locale.getDefault()
-                            ).format(Date(it))
-                        } ?: "Sem prazo"
-                    }",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                    TaskTag(
+                        text = statusLabel,
+                        foreground = statusColor,
+                        background = statusColor.copy(
+                            alpha = if (task.isCompleted) 0.07f else 0.10f
+                        )
+                    )
+                }
 
-                // AÇÕES
+                Spacer(modifier = Modifier.height(6.dp))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    TextButton(
-                        onClick = onEdit
-                    ) {
-                        Text("Editar")
-                    }
-
-                    TextButton(
-                        onClick = onDelete
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Eliminar",
-                            color = MaterialTheme.colorScheme.error
+                            text = "▦",
+                            color = if (isOverdue) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                MaterialTheme.colorScheme.primary
+                            }
                         )
+
+                        Spacer(modifier = Modifier.width(7.dp))
+
+                        Text(
+                            text = task.dueDate?.let {
+                                SimpleDateFormat(
+                                    "dd/MM/yyyy",
+                                    Locale.getDefault()
+                                ).format(Date(it))
+                            } ?: "Sem prazo",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (isOverdue) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        TextButton(onClick = onEdit) {
+                            Text("Editar")
+                        }
+
+                        TextButton(onClick = onDelete) {
+                            Text(
+                                "Eliminar",
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun TaskTag(
+    text: String,
+    foreground: Color,
+    background: Color
+) {
+    Surface(
+        shape = RoundedCornerShape(50),
+        color = background
+    ) {
+        Text(
+            text = text,
+            modifier = Modifier.padding(
+                horizontal = 10.dp,
+                vertical = 5.dp
+            ),
+            color = foreground,
+            style = MaterialTheme.typography.labelMedium,
+            maxLines = 1
+        )
     }
 }

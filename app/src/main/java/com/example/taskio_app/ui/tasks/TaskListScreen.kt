@@ -193,221 +193,124 @@ fun TaskListScreen(
         modifier = modifier
             .fillMaxSize()
             .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
 
-        // CABEÇALHO
-
+        // CABEÇALHO DESTAQUE
         item {
-            Column(
-                modifier = Modifier.padding(top = 12.dp)
-            ) {
-                Text(
-                    text = "Minhas tarefas",
-                    style = MaterialTheme.typography.headlineMedium
-                )
-
-                Text(
-                    text = "Organiza o teu dia e acompanha o teu progresso.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-
-        // RESUMO
-
-        item {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                TaskCounter(
-                    label = "Total",
-                    value = totalCount,
-                    modifier = Modifier.weight(1f)
-                )
-
-                TaskCounter(
-                    label = "Pendentes",
-                    value = pendingCount,
-                    modifier = Modifier.weight(1f)
-                )
-
-                TaskCounter(
-                    label = "Concluídas",
-                    value = completedCount,
-                    modifier = Modifier.weight(1f)
-                )
-            }
-        }
-
-        // NOVA TAREFA
-
-        item {
-            Button(
-                onClick = onCreateTask,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp),
-                shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary
-                )
-            ) {
-                Text(
-                    text = "+ Nova tarefa",
-                    style = MaterialTheme.typography.titleMedium
-                )
-            }
-        }
-
-        // PESQUISA
-
-        item {
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = { searchQuery = it },
+            Surface(
                 modifier = Modifier.fillMaxWidth(),
-                placeholder = {
-                    Text("Pesquisar tarefas...")
-                },
-                leadingIcon = {
-                    Text("⌕")
-                },
-                trailingIcon = {
-                    if (searchQuery.isNotEmpty()) {
-                        TextButton(
-                            onClick = { searchQuery = "" }
-                        ) {
-                            Text("✕")
+                shape = RoundedCornerShape(26.dp),
+                color = MaterialTheme.colorScheme.primary
+            ) {
+                Column(modifier = Modifier.padding(20.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("A tua agenda", style = MaterialTheme.typography.headlineMedium,
+                                color = MaterialTheme.colorScheme.onPrimary)
+                            Text("$pendingCount por concluir · $totalCount tarefas", style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.82f))
                         }
+                        Button(onClick = onCreateTask, shape = RoundedCornerShape(16.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.onPrimary,
+                                contentColor = MaterialTheme.colorScheme.primary)) { Text("+ Criar") }
                     }
-                },
-                shape = RoundedCornerShape(14.dp),
-                singleLine = true
-            )
+                    Spacer(modifier = Modifier.height(20.dp))
+                    androidx.compose.material3.LinearProgressIndicator(
+                        progress = { if (totalCount == 0) 0f else completedCount.toFloat() / totalCount },
+                        modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.onPrimary,
+                        trackColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.22f)
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("$completedCount concluídas", style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.82f))
+                        Text("$totalCount no total", style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.82f))
+                    }
+                }
+            }
         }
-
-        // FILTROS COM O MESMO ESTILO
-
+        // PESQUISA E FILTROS
         item {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                ),
-                elevation = CardDefaults.cardElevation(
-                    defaultElevation = 1.dp
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text("Pesquisar tarefas") },
+                    leadingIcon = { Text("⌕", style = MaterialTheme.typography.titleLarge) },
+                    trailingIcon = {
+                        if (searchQuery.isNotEmpty()) TextButton(onClick = { searchQuery = "" }) { Text("Limpar") }
+                    },
+                    shape = RoundedCornerShape(18.dp),
+                    singleLine = true
                 )
-            ) {
-                Column(
-                    modifier = Modifier.padding(12.dp)
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            text = "Filtrar e organizar",
-                            style = MaterialTheme.typography.titleMedium
-                        )
-
-                        if (hasActiveFilters) {
-                            TextButton(
-                                onClick = {
+                    Column(modifier = Modifier.padding(12.dp)) {
+                        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween) {
+                            Column {
+                                Text("Refinar lista", style = MaterialTheme.typography.titleSmall)
+                                Text("Estado, prioridade e ordem", style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            if (hasActiveFilters) {
+                                TextButton(onClick = {
                                     searchQuery = ""
                                     selectedPriority = TaskPriorityFilter.ALL
                                     selectedStatus = TaskStatusFilter.ALL
                                     selectedSort = TaskSortOption.DEFAULT
-                                }
-                            ) {
-                                Text("Limpar")
+                                }) { Text("Limpar") }
                             }
                         }
-                    }
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(7.dp)
-                    ) {
-                        DropdownFilter(
-                            label = "Prioridade",
-                            selectedValue = selectedPriority.label(),
-                            options = listOf(
-                                "Todas",
-                                "Baixa",
-                                "Média",
-                                "Alta"
-                            ),
-                            modifier = Modifier.weight(1f),
-                            onSelected = { value ->
-                                selectedPriority = when (value) {
-                                    "Baixa" -> TaskPriorityFilter.LOW
-                                    "Média" -> TaskPriorityFilter.MEDIUM
-                                    "Alta" -> TaskPriorityFilter.HIGH
-                                    else -> TaskPriorityFilter.ALL
-                                }
-                            }
-                        )
-
-                        DropdownFilter(
-                            label = "Estado",
-                            selectedValue = selectedStatus.label(),
-                            options = listOf(
-                                "Todas",
-                                "Pendentes",
-                                "Atrasadas",
-                                "Concluídas"
-                            ),
-                            modifier = Modifier.weight(1f),
-                            onSelected = { value ->
-                                selectedStatus = when (value) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            DropdownFilter(
+                                label = "Estado", selectedValue = selectedStatus.label(),
+                                options = listOf("Todas", "Pendentes", "Atrasadas", "Concluídas"),
+                                modifier = Modifier.weight(1f),
+                                onSelected = { value -> selectedStatus = when (value) {
                                     "Pendentes" -> TaskStatusFilter.PENDING
                                     "Atrasadas" -> TaskStatusFilter.OVERDUE
                                     "Concluídas" -> TaskStatusFilter.COMPLETED
                                     else -> TaskStatusFilter.ALL
-                                }
-                            }
-                        )
-
+                                } }
+                            )
+                            DropdownFilter(
+                                label = "Prioridade", selectedValue = selectedPriority.label(),
+                                options = listOf("Todas", "Baixa", "Média", "Alta"),
+                                modifier = Modifier.weight(1f),
+                                onSelected = { value -> selectedPriority = when (value) {
+                                    "Baixa" -> TaskPriorityFilter.LOW
+                                    "Média" -> TaskPriorityFilter.MEDIUM
+                                    "Alta" -> TaskPriorityFilter.HIGH
+                                    else -> TaskPriorityFilter.ALL
+                                } }
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(8.dp))
                         DropdownFilter(
-                            label = "Ordenar",
-                            selectedValue = selectedSort.shortLabel(),
-                            options = listOf(
-                                "Padrão",
-                                "Alta primeiro",
-                                "Baixa primeiro",
-                                "Data próxima",
-                                "Data distante"
-                            ),
-                            modifier = Modifier.weight(1f),
-                            onSelected = { value ->
-                                selectedSort = when (value) {
-                                    "Alta primeiro" ->
-                                        TaskSortOption.PRIORITY_HIGH_FIRST
-
-                                    "Baixa primeiro" ->
-                                        TaskSortOption.PRIORITY_LOW_FIRST
-
-                                    "Data próxima" ->
-                                        TaskSortOption.DATE_NEAREST
-
-                                    "Data distante" ->
-                                        TaskSortOption.DATE_FARTHEST
-
-                                    else -> TaskSortOption.DEFAULT
-                                }
-                            }
+                            label = "Ordenar por", selectedValue = selectedSort.shortLabel(),
+                            options = listOf("Padrão", "Alta primeiro", "Baixa primeiro", "Data próxima", "Data distante"),
+                            modifier = Modifier.fillMaxWidth(),
+                            onSelected = { value -> selectedSort = when (value) {
+                                "Alta primeiro" -> TaskSortOption.PRIORITY_HIGH_FIRST
+                                "Baixa primeiro" -> TaskSortOption.PRIORITY_LOW_FIRST
+                                "Data próxima" -> TaskSortOption.DATE_NEAREST
+                                "Data distante" -> TaskSortOption.DATE_FARTHEST
+                                else -> TaskSortOption.DEFAULT
+                            } }
                         )
                     }
                 }
             }
         }
-
         // RESULTADOS
 
         item {
