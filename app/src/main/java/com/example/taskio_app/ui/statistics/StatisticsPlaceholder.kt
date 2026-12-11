@@ -8,11 +8,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.taskio_app.data.model.Priority
 import com.example.taskio_app.data.model.Task
 import kotlin.math.roundToInt
 
@@ -28,6 +30,10 @@ fun StatisticsPlaceholder(
 ) {
 
     val total = tasks.size
+
+    val priorityCounts = remember(tasks) {
+        tasks.groupingBy { it.priority }.eachCount()
+    }
 
     val completed = tasks.count {
         it.isCompleted
@@ -226,7 +232,7 @@ fun StatisticsPlaceholder(
         }
 
         // ========================================
-        // DISTRIBUIÇÃO
+        // DISTRIBUIÇÃO POR PRIORIDADE
         // ========================================
 
         Card(
@@ -237,46 +243,20 @@ fun StatisticsPlaceholder(
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-
                 Text(
-                    text = "Distribuição",
+                    text = "Distribuição por prioridade",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
 
-                DistributionRow(
-                    title = "Concluídas",
-                    count = completed,
-                    total = total,
-                    color = success
-                )
-
-                DistributionRow(
-                    title = "Pendentes",
-                    count = pending,
-                    total = total,
-                    color = warning
-                )
-
-                DistributionRow(
-                    title = "Atrasadas",
-                    count = overdue,
-                    total = total,
-                    color = danger
-                )
-
-                Text(
-                    text = "As tarefas atrasadas também fazem parte das pendentes.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                PriorityDistributionRow("Alta", priorityCounts[Priority.HIGH] ?: 0, total, danger)
+                PriorityDistributionRow("Média", priorityCounts[Priority.MEDIUM] ?: 0, total, warning)
+                PriorityDistributionRow("Baixa", priorityCounts[Priority.LOW] ?: 0, total, success)
             }
         }
-
         // ========================================
         // ATALHO PARA TAREFAS ATRASADAS
         // ========================================
-
         OutlinedButton(
             onClick = onViewOverdueTasks,
             modifier = Modifier.fillMaxWidth(),
@@ -342,51 +322,34 @@ private fun StatisticCard(
     }
 }
 
-// ========================================
-// BARRA DE DISTRIBUIÇÃO
-// ========================================
-
 @Composable
-private fun DistributionRow(
+private fun PriorityDistributionRow(
     title: String,
     count: Int,
     total: Int,
     color: Color
 ) {
+    val fraction = if (total > 0) count.toFloat() / total else 0f
+    val percentage = (fraction * 100).roundToInt()
 
-    val fraction = if (total > 0) {
-        count.toFloat() / total
-    } else {
-        0f
-    }
-
-    Column(
-        verticalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-
+            Text(text = title, style = MaterialTheme.typography.bodyMedium, color = color)
             Text(
-                text = title,
-                style = MaterialTheme.typography.bodyMedium
-            )
-
-            Text(
-                text = "$count",
+                text = "$count ($percentage%)",
+                style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold
             )
         }
 
         LinearProgressIndicator(
             progress = { fraction },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(8.dp),
+            modifier = Modifier.fillMaxWidth().height(8.dp),
             color = color,
-            trackColor = MaterialTheme.colorScheme.surfaceVariant
+            trackColor = color.copy(alpha = 0.15f)
         )
     }
 }
