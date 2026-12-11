@@ -68,6 +68,10 @@ fun TaskCard(
         style = MaterialTheme.typography.titleMedium
     )
 
+    Text(
+        text = "Created at ${task.createdAt}",
+        style = MaterialTheme.typography.bodySmall
+    )
     
 
 }
