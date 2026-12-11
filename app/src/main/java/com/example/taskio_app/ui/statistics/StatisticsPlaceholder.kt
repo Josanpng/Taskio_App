@@ -39,6 +39,7 @@ fun StatisticsPlaceholder(
         it.isCompleted
     }
 
+    // Preserva a regra atual de tarefas pendentes.
     val pending = tasks.count {
         !it.isCompleted
     }
