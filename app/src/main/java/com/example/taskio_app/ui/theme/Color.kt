@@ -23,3 +23,7 @@ val TextoEscuro = Color(0xFF1C1C19)
 val Erro = Color(0xFFBA1A1A)
 
 val Ambar = Color(0xFFB45309)
+
+val Red = Color(0xFFFF0000)
+
+val White = Color(0xFFFFFFFF)
