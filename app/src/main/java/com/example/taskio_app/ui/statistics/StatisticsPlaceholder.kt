@@ -1,8 +1,10 @@
 
 package com.example.taskio_app.ui.statistics
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -10,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.taskio_app.data.model.Priority
 import com.example.taskio_app.data.model.Task
@@ -19,11 +22,18 @@ import kotlin.math.roundToInt
 fun StatisticsPlaceholder(
     tasks: List<Task>,
     onViewOverdueTasks: () -> Unit,
+    onViewCompletedTasks: () -> Unit,
+    onViewAllTasks: () -> Unit,
+    onViewPendingTasks: () -> Unit,
     modifier: Modifier = Modifier,
     currentTime: Long = System.currentTimeMillis()
 ) {
 
     val total = tasks.size
+
+    val priorityCounts = remember(tasks) {
+        tasks.groupingBy { it.priority }.eachCount()
+    }
 
     val completed = tasks.count {
         it.isCompleted
@@ -34,11 +44,11 @@ fun StatisticsPlaceholder(
         !it.isCompleted
     }
 
-    // Preserva a regra atual até o alinhamento
-    // das alterações de vencimento do PR #8.
     val overdue = tasks.count { task ->
         !task.isCompleted &&
-                task.dueDate?.let { it < currentTime } == true
+                task.dueDate?.let {
+                    it < currentTime
+                } == true
     }
 
     val progress = if (total > 0) {
@@ -47,165 +57,246 @@ fun StatisticsPlaceholder(
         0f
     }
 
-    val priorityCounts = remember(tasks) {
-        tasks.groupingBy { it.priority }.eachCount()
-    }
+    val percentage = (progress * 100).roundToInt()
+
+    val primary = MaterialTheme.colorScheme.primary
+
+    val success = Color(0xFF26866D)
+    val warning = Color(0xFFD19A42)
+    val danger = Color(0xFFC65D5D)
 
     Column(
         modifier = modifier
             .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
 
-        Text(
-            text = "Estatísticas",
-            style = MaterialTheme.typography.headlineMedium
-        )
+        // ========================================
+        // HEADER
+        // ========================================
 
-        // Indicadores gerais
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        Column(
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-
-            StatisticsCard(
-                title = "Total de tarefas",
-                count = total,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.weight(1f)
+            Text(
+                text = "Estatísticas",
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold
             )
 
-            StatisticsCard(
-                title = "Concluídas",
-                count = completed,
-                color = Color(0xFF2E7D32),
-                modifier = Modifier.weight(1f)
+            Text(
+                text = "Acompanha o teu progresso",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-
-            StatisticsCard(
-                title = "Pendentes",
-                count = pending,
-                color = MaterialTheme.colorScheme.tertiary,
-                modifier = Modifier.weight(1f)
-            )
-
-            StatisticsCard(
-                title = "Atrasadas",
-                count = overdue,
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.weight(1f)
-            )
-        }
-
-        // Progresso geral
+        // ========================================
+        // PROGRESSO PRINCIPAL
+        // ========================================
 
         Card(
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer
+            )
         ) {
-
             Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                modifier = Modifier.padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
 
                 Text(
-                    text = "Progresso geral",
-                    style = MaterialTheme.typography.titleMedium
+                    text = "Taxa de conclusão",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
 
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.Bottom,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
 
                     Text(
-                        text = "${(progress * 100).roundToInt()}%",
-                        style = MaterialTheme.typography.headlineMedium
+                        text = "$percentage%",
+                        style = MaterialTheme.typography.displayMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
 
                     Text(
-                        text = "$completed de $total concluídas",
-                        style = MaterialTheme.typography.bodySmall
+                        text = "$completed de $total tarefas",
+                        modifier = Modifier.padding(bottom = 8.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                 }
 
                 LinearProgressIndicator(
                     progress = { progress },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(10.dp),
+                    color = primary,
+                    trackColor = MaterialTheme.colorScheme.surface
                 )
-            }
-        }
-
-        // Distribuição por prioridade
-
-        Card(
-            modifier = Modifier.fillMaxWidth()
-        ) {
-
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
 
                 Text(
-                    text = "Distribuição por prioridade",
-                    style = MaterialTheme.typography.titleMedium
-                )
+                    text = when {
+                        total == 0 ->
+                            "Ainda não tens tarefas registadas."
 
-                PriorityStatisticsRow(
-                    label = "Alta",
-                    count = priorityCounts[Priority.HIGH] ?: 0,
-                    total = total,
-                    color = Color(0xFFC62828)
-                )
+                        percentage == 100 ->
+                            "Excelente! Todas as tarefas concluídas."
 
-                PriorityStatisticsRow(
-                    label = "Média",
-                    count = priorityCounts[Priority.MEDIUM] ?: 0,
-                    total = total,
-                    color = Color(0xFFB45309)
-                )
-
-                PriorityStatisticsRow(
-                    label = "Baixa",
-                    count = priorityCounts[Priority.LOW] ?: 0,
-                    total = total,
-                    color = Color(0xFF2E7D32)
+                        else ->
+                            "Continua assim. Cada tarefa concluída conta!"
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             }
         }
 
-        Button(
-            onClick = onViewOverdueTasks,
-            modifier = Modifier.fillMaxWidth()
+        // ========================================
+        // RESUMO DAS TAREFAS
+        // ========================================
+
+        Column(
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text("Ver tarefas atrasadas")
+
+            Text(
+                text = "Resumo das tarefas",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+
+                // TOTAL
+
+                StatisticCard(
+                    title = "Total",
+                    value = total,
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    modifier = Modifier.weight(1f),
+                    onClick = onViewAllTasks
+                )
+
+                // CONCLUÍDAS
+
+                StatisticCard(
+                    title = "Concluídas",
+                    value = completed,
+                    color = Color(0xFFDDF2E9),
+                    modifier = Modifier.weight(1f),
+                    valueColor = success,
+                    onClick = onViewCompletedTasks
+                )
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+
+                // PENDENTES
+
+                StatisticCard(
+                    title = "Pendentes",
+                    value = pending,
+                    color = Color(0xFFFFF0D8),
+                    modifier = Modifier.weight(1f),
+                    valueColor = warning,
+                    onClick = onViewPendingTasks
+                )
+
+                // ATRASADAS
+
+                StatisticCard(
+                    title = "Atrasadas",
+                    value = overdue,
+                    color = Color(0xFFF9E2E2),
+                    modifier = Modifier.weight(1f),
+                    valueColor = danger,
+                    onClick = onViewOverdueTasks
+                )
+            }
         }
+
+        // ========================================
+        // DISTRIBUIÇÃO POR PRIORIDADE
+        // ========================================
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp)
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    text = "Distribuição por prioridade",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+
+                PriorityDistributionRow("Alta", priorityCounts[Priority.HIGH] ?: 0, total, danger)
+                PriorityDistributionRow("Média", priorityCounts[Priority.MEDIUM] ?: 0, total, warning)
+                PriorityDistributionRow("Baixa", priorityCounts[Priority.LOW] ?: 0, total, success)
+            }
+        }
+        // ========================================
+        // ATALHO PARA TAREFAS ATRASADAS
+        // ========================================
+        OutlinedButton(
+            onClick = onViewOverdueTasks,
+            modifier = Modifier.fillMaxWidth(),
+            enabled = overdue > 0,
+            shape = RoundedCornerShape(16.dp)
+        ) {
+            Text("Ver tarefas atrasadas ($overdue)")
+        }
+
+        Spacer(
+            modifier = Modifier.height(8.dp)
+        )
     }
 }
 
+// ========================================
+// CARTÃO DE ESTATÍSTICA
+// ========================================
+
 @Composable
-private fun StatisticsCard(
+private fun StatisticCard(
     title: String,
-    count: Int,
+    value: Int,
     color: Color,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    valueColor: Color = MaterialTheme.colorScheme.onSurface,
+    onClick: (() -> Unit)? = null
 ) {
 
     Card(
+        onClick = {
+            onClick?.invoke()
+        },
+        enabled = onClick != null,
         modifier = modifier,
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
-            containerColor = color.copy(alpha = 0.10f)
+            containerColor = color,
+            disabledContainerColor = color
         )
     ) {
 
@@ -218,57 +309,46 @@ private fun StatisticsCard(
 
             Text(
                 text = title,
-                style = MaterialTheme.typography.labelLarge
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color(0xFF55596B)
             )
 
             Text(
-                text = count.toString(),
+                text = value.toString(),
                 style = MaterialTheme.typography.headlineMedium,
-                color = color
+                fontWeight = FontWeight.Bold,
+                color = valueColor
             )
         }
     }
 }
 
 @Composable
-private fun PriorityStatisticsRow(
-    label: String,
+private fun PriorityDistributionRow(
+    title: String,
     count: Int,
     total: Int,
     color: Color
 ) {
+    val fraction = if (total > 0) count.toFloat() / total else 0f
+    val percentage = (fraction * 100).roundToInt()
 
-    val progress = if (total > 0) {
-        count.toFloat() / total
-    } else {
-        0f
-    }
-
-    Column(
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-
+            Text(text = title, style = MaterialTheme.typography.bodyMedium, color = color)
             Text(
-                text = label,
-                color = color,
-                style = MaterialTheme.typography.bodyMedium
-            )
-
-            Text(
-                text = "$count (${(progress * 100).roundToInt()}%)",
-                style = MaterialTheme.typography.bodyMedium
+                text = "$count ($percentage%)",
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold
             )
         }
 
         LinearProgressIndicator(
-            progress = { progress },
-            modifier = Modifier.fillMaxWidth(),
+            progress = { fraction },
+            modifier = Modifier.fillMaxWidth().height(8.dp),
             color = color,
             trackColor = color.copy(alpha = 0.15f)
         )

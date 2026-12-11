@@ -18,8 +18,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.taskio_app.ui.calendar.CalendarScreen
 import com.example.taskio_app.ui.components.TaskioBottomBar
 import com.example.taskio_app.ui.statistics.StatisticsPlaceholder
+import com.example.taskio_app.ui.statistics.StatisticsDetailScreen
 import com.example.taskio_app.ui.tasks.TaskEditForm
 import com.example.taskio_app.ui.tasks.TaskForm
 import com.example.taskio_app.ui.tasks.TaskListScreen
@@ -48,6 +50,7 @@ fun TaskioNavHost(
 
     val showBottomBar =
         currentRoute == Screen.Tasks.route ||
+                currentRoute == Screen.Calendar.route ||
                 currentRoute == Screen.Statistics.route
 
     // Bloqueia o retorno durante uma gravação
@@ -116,6 +119,23 @@ fun TaskioNavHost(
                         navigateToTasks()
                     },
 
+                    onCalendarClick = {
+
+                        if (!viewModel.uiState.value.isSaving) {
+
+                            navController.navigate(
+                                Screen.Calendar.route
+                            ) {
+
+                                popUpTo(
+                                    navController.graph.startDestinationId
+                                )
+
+                                launchSingleTop = true
+                            }
+                        }
+                    },
+
                     onStatisticsClick = {
 
                         if (!viewModel.uiState.value.isSaving) {
@@ -125,8 +145,7 @@ fun TaskioNavHost(
                             ) {
 
                                 popUpTo(
-                                    navController.graph
-                                        .startDestinationId
+                                    navController.graph.startDestinationId
                                 )
 
                                 launchSingleTop = true
@@ -500,6 +519,119 @@ fun TaskioNavHost(
             }
 
             // ========================================
+            // CALENDÁRIO
+            // ========================================
+
+            composable(
+                route = Screen.Calendar.route
+            ) {
+
+                val state = uiState
+
+                TaskDataContent(
+                    state = state,
+                    onRetry = viewModel::retryLoad
+                ) {
+
+                    CalendarScreen(
+
+                        tasks = state.tasks,
+
+                        currentTime = state.currentTime,
+
+                        onEditTask = { taskId ->
+
+                            if (!viewModel.uiState.value.isSaving) {
+
+                                viewModel.clearError()
+
+                                navController.navigate(
+                                    Screen.EditTask.createRoute(taskId)
+                                ) {
+                                    launchSingleTop = true
+                                }
+                            }
+                        },
+
+                        onToggleCompletion = { taskId ->
+
+                            if (!viewModel.uiState.value.isSaving) {
+
+                                viewModel.toggleTaskCompletion(taskId)
+                            }
+                        }
+                    )
+                }
+            }
+
+            // ========================================
+            // DETALHES DAS ESTATÍSTICAS
+            // ========================================
+
+            composable(
+                route = "statistics/detail/{type}",
+                arguments = listOf(
+                    navArgument("type") {
+                        type = NavType.StringType
+                    }
+                )
+            ) { entry ->
+
+                val state = uiState
+
+                val type =
+                    entry.arguments?.getString("type") ?: "all"
+
+                TaskDataContent(
+                    state = state,
+                    onRetry = viewModel::retryLoad
+                ) {
+
+                    StatisticsDetailScreen(
+
+                        type = type,
+
+                        tasks = state.tasks,
+
+                        currentTime = state.currentTime,
+
+                        isSaving = state.isSaving,
+
+                        onBack = {
+
+                            if (!viewModel.uiState.value.isSaving) {
+                                navController.popBackStack()
+                            }
+                        },
+
+                        onEditTask = { taskId ->
+
+                            if (!viewModel.uiState.value.isSaving) {
+
+                                viewModel.clearError()
+
+                                navController.navigate(
+                                    Screen.EditTask.createRoute(taskId)
+                                ) {
+                                    launchSingleTop = true
+                                }
+                            }
+                        },
+
+                        onDeleteTask = { taskId ->
+
+                            viewModel.deleteTask(taskId)
+                        },
+
+                        onToggleCompletion = { taskId ->
+
+                            viewModel.toggleTaskCompletion(taskId)
+                        }
+                    )
+                }
+            }
+
+            // ========================================
             // ESTATÍSTICAS
             // ========================================
 
@@ -520,9 +652,32 @@ fun TaskioNavHost(
 
                         currentTime = state.currentTime,
 
-                        onViewOverdueTasks = {
+                        // TOTAL
+                        onViewAllTasks = {
+                            navController.navigate(
+                                "statistics/detail/all"
+                            )
+                        },
 
-                            navigateToTasks("overdue")
+                        // PENDENTES
+                        onViewPendingTasks = {
+                            navController.navigate(
+                                "statistics/detail/pending"
+                            )
+                        },
+
+                        // ATRASADAS
+                        onViewOverdueTasks = {
+                            navController.navigate(
+                                "statistics/detail/overdue"
+                            )
+                        },
+
+                        // CONCLUÍDAS
+                        onViewCompletedTasks = {
+                            navController.navigate(
+                                "statistics/detail/completed"
+                            )
                         }
                     )
                 }
