@@ -1,21 +1,35 @@
 
 package com.example.taskio_app.ui.tasks
 
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.taskio_app.data.model.Priority
 import com.example.taskio_app.data.model.Task
@@ -24,17 +38,11 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 private enum class TaskStatusFilter {
-    ALL,
-    PENDING,
-    OVERDUE,
-    COMPLETED
+    ALL, PENDING, OVERDUE, COMPLETED
 }
 
 private enum class TaskPriorityFilter {
-    ALL,
-    LOW,
-    MEDIUM,
-    HIGH
+    ALL, LOW, MEDIUM, HIGH
 }
 
 private enum class TaskSortOption {
@@ -75,11 +83,14 @@ fun TaskListScreen(
         mutableStateOf(TaskSortOption.DEFAULT)
     }
 
-    val zone = remember {
-        ZoneId.systemDefault()
-    }
-
+    val zone = remember { ZoneId.systemDefault() }
     val today = LocalDate.now(zone)
+
+    // CONTADORES
+
+    val totalCount = allTasks.size
+    val pendingCount = allTasks.count { !it.isCompleted }
+    val completedCount = allTasks.count { it.isCompleted }
 
     // PESQUISA E FILTROS
 
@@ -105,7 +116,6 @@ fun TaskListScreen(
             }
 
             val matchesStatus = when (selectedStatus) {
-
                 TaskStatusFilter.ALL -> true
 
                 TaskStatusFilter.PENDING ->
@@ -122,17 +132,10 @@ fun TaskListScreen(
             }
 
             val matchesPriority = when (selectedPriority) {
-
                 TaskPriorityFilter.ALL -> true
-
-                TaskPriorityFilter.LOW ->
-                    task.priority == Priority.LOW
-
-                TaskPriorityFilter.MEDIUM ->
-                    task.priority == Priority.MEDIUM
-
-                TaskPriorityFilter.HIGH ->
-                    task.priority == Priority.HIGH
+                TaskPriorityFilter.LOW -> task.priority == Priority.LOW
+                TaskPriorityFilter.MEDIUM -> task.priority == Priority.MEDIUM
+                TaskPriorityFilter.HIGH -> task.priority == Priority.HIGH
             }
 
             matchesSearch && matchesStatus && matchesPriority
@@ -141,17 +144,14 @@ fun TaskListScreen(
 
     // ORDENAÇÃO
 
-    val sortedTasks = remember(
-        filteredTasks,
-        selectedSort
-    ) {
+    val sortedTasks = remember(filteredTasks, selectedSort) {
         when (selectedSort) {
 
             TaskSortOption.DEFAULT -> filteredTasks
 
             TaskSortOption.PRIORITY_HIGH_FIRST ->
-                filteredTasks.sortedBy { task ->
-                    when (task.priority) {
+                filteredTasks.sortedBy {
+                    when (it.priority) {
                         Priority.HIGH -> 0
                         Priority.MEDIUM -> 1
                         Priority.LOW -> 2
@@ -159,8 +159,8 @@ fun TaskListScreen(
                 }
 
             TaskSortOption.PRIORITY_LOW_FIRST ->
-                filteredTasks.sortedByDescending { task ->
-                    when (task.priority) {
+                filteredTasks.sortedBy {
+                    when (it.priority) {
                         Priority.LOW -> 0
                         Priority.MEDIUM -> 1
                         Priority.HIGH -> 2
@@ -169,331 +169,333 @@ fun TaskListScreen(
 
             TaskSortOption.DATE_NEAREST ->
                 filteredTasks.sortedWith(
-                    compareBy<Task> {
-                        it.dueDate == null
-                    }.thenBy {
-                        it.dueDate ?: Long.MAX_VALUE
-                    }
+                    compareBy<Task> { it.dueDate == null }
+                        .thenBy { it.dueDate ?: Long.MAX_VALUE }
                 )
 
             TaskSortOption.DATE_FARTHEST ->
                 filteredTasks.sortedWith(
-                    compareBy<Task> {
-                        it.dueDate == null
-                    }.thenByDescending {
-                        it.dueDate ?: Long.MIN_VALUE
-                    }
+                    compareBy<Task> { it.dueDate == null }
+                        .thenByDescending { it.dueDate ?: Long.MIN_VALUE }
                 )
         }
     }
 
-    Column(
+    val hasActiveFilters =
+        searchQuery.isNotBlank() ||
+                selectedStatus != TaskStatusFilter.ALL ||
+                selectedPriority != TaskPriorityFilter.ALL ||
+                selectedSort != TaskSortOption.DEFAULT
+
+    // INTERFACE
+
+    LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
 
-        // TÍTULO
+        // CABEÇALHO
 
-        Text(
-            text = "Minhas tarefas",
-            style = MaterialTheme.typography.headlineMedium
-        )
+        item {
+            Column(
+                modifier = Modifier.padding(top = 12.dp)
+            ) {
+                Text(
+                    text = "Minhas tarefas",
+                    style = MaterialTheme.typography.headlineMedium
+                )
 
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // CONTADORES
-
-        Text(
-            text = "Total: ${allTasks.size} | " +
-                    "Pendentes: ${allTasks.count { !it.isCompleted }} | " +
-                    "Concluídas: ${allTasks.count { it.isCompleted }}",
-            style = MaterialTheme.typography.bodyMedium
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // CRIAR TAREFA
-
-        Button(
-            onClick = onCreateTask,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("+ Nova tarefa")
+                Text(
+                    text = "Organiza o teu dia e acompanha o teu progresso.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        // RESUMO
+
+        item {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                TaskCounter(
+                    label = "Total",
+                    value = totalCount,
+                    modifier = Modifier.weight(1f)
+                )
+
+                TaskCounter(
+                    label = "Pendentes",
+                    value = pendingCount,
+                    modifier = Modifier.weight(1f)
+                )
+
+                TaskCounter(
+                    label = "Concluídas",
+                    value = completedCount,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+
+        // NOVA TAREFA
+
+        item {
+            Button(
+                onClick = onCreateTask,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp),
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary
+                )
+            ) {
+                Text(
+                    text = "+ Nova tarefa",
+                    style = MaterialTheme.typography.titleMedium
+                )
+            }
+        }
 
         // PESQUISA
 
-        OutlinedTextField(
-            value = searchQuery,
-            onValueChange = {
-                searchQuery = it
-            },
-            modifier = Modifier.fillMaxWidth(),
-            placeholder = {
-                Text("Pesquisar tarefas...")
-            },
-            leadingIcon = {
-                Text(
-                    text = "⌕",
-                    style = MaterialTheme.typography.headlineSmall
-                )
-            },
-            trailingIcon = {
-                if (searchQuery.isNotEmpty()) {
-                    TextButton(
-                        onClick = {
-                            searchQuery = ""
+        item {
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                modifier = Modifier.fillMaxWidth(),
+                placeholder = {
+                    Text("Pesquisar tarefas...")
+                },
+                leadingIcon = {
+                    Text("⌕")
+                },
+                trailingIcon = {
+                    if (searchQuery.isNotEmpty()) {
+                        TextButton(
+                            onClick = { searchQuery = "" }
+                        ) {
+                            Text("✕")
                         }
+                    }
+                },
+                shape = RoundedCornerShape(14.dp),
+                singleLine = true
+            )
+        }
+
+        // FILTROS COM O MESMO ESTILO
+
+        item {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                ),
+                elevation = CardDefaults.cardElevation(
+                    defaultElevation = 1.dp
+                )
+            ) {
+                Column(
+                    modifier = Modifier.padding(12.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("✕")
+                        Text(
+                            text = "Filtrar e organizar",
+                            style = MaterialTheme.typography.titleMedium
+                        )
+
+                        if (hasActiveFilters) {
+                            TextButton(
+                                onClick = {
+                                    searchQuery = ""
+                                    selectedPriority = TaskPriorityFilter.ALL
+                                    selectedStatus = TaskStatusFilter.ALL
+                                    selectedSort = TaskSortOption.DEFAULT
+                                }
+                            ) {
+                                Text("Limpar")
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(7.dp)
+                    ) {
+                        DropdownFilter(
+                            label = "Prioridade",
+                            selectedValue = selectedPriority.label(),
+                            options = listOf(
+                                "Todas",
+                                "Baixa",
+                                "Média",
+                                "Alta"
+                            ),
+                            modifier = Modifier.weight(1f),
+                            onSelected = { value ->
+                                selectedPriority = when (value) {
+                                    "Baixa" -> TaskPriorityFilter.LOW
+                                    "Média" -> TaskPriorityFilter.MEDIUM
+                                    "Alta" -> TaskPriorityFilter.HIGH
+                                    else -> TaskPriorityFilter.ALL
+                                }
+                            }
+                        )
+
+                        DropdownFilter(
+                            label = "Estado",
+                            selectedValue = selectedStatus.label(),
+                            options = listOf(
+                                "Todas",
+                                "Pendentes",
+                                "Atrasadas",
+                                "Concluídas"
+                            ),
+                            modifier = Modifier.weight(1f),
+                            onSelected = { value ->
+                                selectedStatus = when (value) {
+                                    "Pendentes" -> TaskStatusFilter.PENDING
+                                    "Atrasadas" -> TaskStatusFilter.OVERDUE
+                                    "Concluídas" -> TaskStatusFilter.COMPLETED
+                                    else -> TaskStatusFilter.ALL
+                                }
+                            }
+                        )
+
+                        DropdownFilter(
+                            label = "Ordenar",
+                            selectedValue = selectedSort.shortLabel(),
+                            options = listOf(
+                                "Padrão",
+                                "Alta primeiro",
+                                "Baixa primeiro",
+                                "Data próxima",
+                                "Data distante"
+                            ),
+                            modifier = Modifier.weight(1f),
+                            onSelected = { value ->
+                                selectedSort = when (value) {
+                                    "Alta primeiro" ->
+                                        TaskSortOption.PRIORITY_HIGH_FIRST
+
+                                    "Baixa primeiro" ->
+                                        TaskSortOption.PRIORITY_LOW_FIRST
+
+                                    "Data próxima" ->
+                                        TaskSortOption.DATE_NEAREST
+
+                                    "Data distante" ->
+                                        TaskSortOption.DATE_FARTHEST
+
+                                    else -> TaskSortOption.DEFAULT
+                                }
+                            }
+                        )
                     }
                 }
-            },
-            singleLine = true
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // FILTRO DE PRIORIDADE
-
-        Text(
-            text = "Prioridade",
-            style = MaterialTheme.typography.titleSmall
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-
-            FilterChip(
-                selected = selectedPriority == TaskPriorityFilter.ALL,
-                onClick = {
-                    selectedPriority = TaskPriorityFilter.ALL
-                },
-                label = { Text("Todas") }
-            )
-
-            FilterChip(
-                selected = selectedPriority == TaskPriorityFilter.LOW,
-                onClick = {
-                    selectedPriority = TaskPriorityFilter.LOW
-                },
-                label = { Text("Baixa") }
-            )
-
-            FilterChip(
-                selected = selectedPriority == TaskPriorityFilter.MEDIUM,
-                onClick = {
-                    selectedPriority = TaskPriorityFilter.MEDIUM
-                },
-                label = { Text("Média") }
-            )
-
-            FilterChip(
-                selected = selectedPriority == TaskPriorityFilter.HIGH,
-                onClick = {
-                    selectedPriority = TaskPriorityFilter.HIGH
-                },
-                label = { Text("Alta") }
-            )
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // FILTRO DE ESTADO
-
-        Text(
-            text = "Estado",
-            style = MaterialTheme.typography.titleSmall
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-
-            FilterChip(
-                selected = selectedStatus == TaskStatusFilter.ALL,
-                onClick = {
-                    selectedStatus = TaskStatusFilter.ALL
-                },
-                label = { Text("Todas") }
-            )
-
-            FilterChip(
-                selected = selectedStatus == TaskStatusFilter.PENDING,
-                onClick = {
-                    selectedStatus = TaskStatusFilter.PENDING
-                },
-                label = { Text("Pendentes") }
-            )
-
-            FilterChip(
-                selected = selectedStatus == TaskStatusFilter.OVERDUE,
-                onClick = {
-                    selectedStatus = TaskStatusFilter.OVERDUE
-                },
-                label = { Text("Atrasadas") }
-            )
-
-            FilterChip(
-                selected = selectedStatus == TaskStatusFilter.COMPLETED,
-                onClick = {
-                    selectedStatus = TaskStatusFilter.COMPLETED
-                },
-                label = { Text("Concluídas") }
-            )
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // ORDENAÇÃO
-
-        Text(
-            text = "Ordenar por",
-            style = MaterialTheme.typography.titleSmall
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-
-            FilterChip(
-                selected = selectedSort == TaskSortOption.DEFAULT,
-                onClick = {
-                    selectedSort = TaskSortOption.DEFAULT
-                },
-                label = { Text("Padrão") }
-            )
-
-            FilterChip(
-                selected = selectedSort == TaskSortOption.PRIORITY_HIGH_FIRST,
-                onClick = {
-                    selectedSort = TaskSortOption.PRIORITY_HIGH_FIRST
-                },
-                label = { Text("Alta primeiro") }
-            )
-
-            FilterChip(
-                selected = selectedSort == TaskSortOption.PRIORITY_LOW_FIRST,
-                onClick = {
-                    selectedSort = TaskSortOption.PRIORITY_LOW_FIRST
-                },
-                label = { Text("Baixa primeiro") }
-            )
-
-            FilterChip(
-                selected = selectedSort == TaskSortOption.DATE_NEAREST,
-                onClick = {
-                    selectedSort = TaskSortOption.DATE_NEAREST
-                },
-                label = { Text("Data próxima") }
-            )
-
-            FilterChip(
-                selected = selectedSort == TaskSortOption.DATE_FARTHEST,
-                onClick = {
-                    selectedSort = TaskSortOption.DATE_FARTHEST
-                },
-                label = { Text("Data distante") }
-            )
-        }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // LIMPAR PESQUISA E FILTROS
-
-        val hasActiveFilters =
-            searchQuery.isNotBlank() ||
-                    selectedStatus != TaskStatusFilter.ALL ||
-                    selectedPriority != TaskPriorityFilter.ALL
-
-        val hasActiveSort =
-            selectedSort != TaskSortOption.DEFAULT
-
-        if (hasActiveFilters || hasActiveSort) {
-            TextButton(
-                onClick = {
-                    searchQuery = ""
-                    selectedStatus = TaskStatusFilter.ALL
-                    selectedPriority = TaskPriorityFilter.ALL
-                    selectedSort = TaskSortOption.DEFAULT
-                }
-            ) {
-                Text("Limpar pesquisa, filtros e ordenação")
             }
         }
 
         // RESULTADOS
 
-        Text(
-            text = "${sortedTasks.size} tarefas encontradas",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        if (sortedTasks.isEmpty()) {
-
-            Box(
+        item {
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f),
-                contentAlignment = Alignment.Center
+                    .padding(top = 2.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Nenhuma tarefa encontrada.")
-            }
+                Text(
+                    text = "As tuas tarefas",
+                    style = MaterialTheme.typography.titleLarge
+                )
 
-        } else {
-
-            LazyColumn(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(
-                    items = sortedTasks,
-                    key = { task -> task.id }
-                ) { task ->
-
-                    TaskItem(
-                        task = task,
-                        onCheckedChange = {
-                            onToggleCompletion(task.id)
-                        },
-                        onEdit = {
-                            onEditTask(task.id)
-                        },
-                        onDelete = {
-                            taskToDelete = task
-                        }
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = MaterialTheme.colorScheme.secondaryContainer
+                ) {
+                    Text(
+                        text = "${sortedTasks.size} encontradas",
+                        modifier = Modifier.padding(
+                            horizontal = 11.dp,
+                            vertical = 6.dp
+                        ),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
                     )
                 }
             }
+        }
+
+        if (sortedTasks.isEmpty()) {
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = "Nenhuma tarefa encontrada",
+                            style = MaterialTheme.typography.titleMedium
+                        )
+
+                        Text(
+                            text = "Altera os filtros ou cria uma nova tarefa.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                }
+            }
+        } else {
+            items(
+                items = sortedTasks,
+                key = { it.id }
+            ) { task ->
+                TaskItem(
+                    task = task,
+                    onCheckedChange = {
+                        onToggleCompletion(task.id)
+                    },
+                    onEdit = {
+                        onEditTask(task.id)
+                    },
+                    onDelete = {
+                        taskToDelete = task
+                    }
+                )
+            }
+        }
+
+        item {
+            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 
     // CONFIRMAÇÃO DE ELIMINAÇÃO
 
     taskToDelete?.let { task ->
-
         AlertDialog(
             onDismissRequest = {
                 taskToDelete = null
@@ -529,5 +531,142 @@ fun TaskListScreen(
                 }
             }
         )
+    }
+}
+
+// SELETOR REUTILIZÁVEL
+
+@Composable
+private fun DropdownFilter(
+    label: String,
+    selectedValue: String,
+    options: List<String>,
+    onSelected: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var expanded by remember {
+        mutableStateOf(false)
+    }
+
+    Column(
+        modifier = modifier
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1
+        )
+
+        Spacer(modifier = Modifier.height(5.dp))
+
+        Box {
+            OutlinedButton(
+                onClick = { expanded = true },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(46.dp),
+                shape = RoundedCornerShape(10.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                    horizontal = 6.dp,
+                    vertical = 4.dp
+                )
+            ) {
+                Text(
+                    text = selectedValue,
+                    modifier = Modifier.weight(1f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.labelMedium
+                )
+
+                Text(
+                    text = "⌄",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+
+            DropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false }
+            ) {
+                options.forEach { option ->
+                    DropdownMenuItem(
+                        text = {
+                            Text(option)
+                        },
+                        onClick = {
+                            onSelected(option)
+                            expanded = false
+                        }
+                    )
+                }
+            }
+        }
+    }
+}
+
+// CONTADORES
+
+@Composable
+private fun TaskCounter(
+    label: String,
+    value: Int,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier,
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.secondaryContainer
+        )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 11.dp, horizontal = 4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = value.toString(),
+                style = MaterialTheme.typography.headlineSmall
+            )
+
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                maxLines = 1
+            )
+        }
+    }
+}
+
+// NOMES DOS FILTROS
+
+private fun TaskPriorityFilter.label(): String {
+    return when (this) {
+        TaskPriorityFilter.ALL -> "Todas"
+        TaskPriorityFilter.LOW -> "Baixa"
+        TaskPriorityFilter.MEDIUM -> "Média"
+        TaskPriorityFilter.HIGH -> "Alta"
+    }
+}
+
+private fun TaskStatusFilter.label(): String {
+    return when (this) {
+        TaskStatusFilter.ALL -> "Todas"
+        TaskStatusFilter.PENDING -> "Pendentes"
+        TaskStatusFilter.OVERDUE -> "Atrasadas"
+        TaskStatusFilter.COMPLETED -> "Concluídas"
+    }
+}
+
+private fun TaskSortOption.shortLabel(): String {
+    return when (this) {
+        TaskSortOption.DEFAULT -> "Padrão"
+        TaskSortOption.PRIORITY_HIGH_FIRST -> "Alta"
+        TaskSortOption.PRIORITY_LOW_FIRST -> "Baixa"
+        TaskSortOption.DATE_NEAREST -> "Data ↑"
+        TaskSortOption.DATE_FARTHEST -> "Data ↓"
     }
 }
