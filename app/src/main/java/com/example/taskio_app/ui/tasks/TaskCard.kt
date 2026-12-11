@@ -20,7 +20,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontVariation.weight
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.taskio_app.data.model.Priority
 import com.example.taskio_app.data.model.Task
 import com.example.taskio_app.ui.components.TaskChip
 
@@ -89,16 +91,23 @@ fun TaskCard(
                 TextDecoration.None
     )
 
-    Text(
-        text = task.title,
-
-        textDecoration =
-            if (isCompleted)
-                TextDecoration.LineThrough
-            else
-                TextDecoration.None
-    )
 
 }
 
+@Preview(showBackground = true)
+@Composable
+fun TaskCardPreview() {
 
+    TaskCard(
+        task = Task(
+            id = 1,
+            title = "Study Jetpack Compose",
+            notes = "Create the task card component",
+            priority = Priority.HIGH,
+            category = "Study",
+            isCompleted = false
+        ),
+        onClick = {},
+        onToggleCompleted = {}
+    )
+}
