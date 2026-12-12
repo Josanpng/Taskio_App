@@ -16,6 +16,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,9 +39,9 @@ import com.example.taskio_app.ui.theme.ChipPrioridadeBaixaText
 import com.example.taskio_app.ui.theme.ChipPrioridadeMediaBg
 import com.example.taskio_app.ui.theme.ChipPrioridadeMediaText
 import com.example.taskio_app.ui.theme.Outline
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 
 private data class ChipStyle(
     val text: String,
@@ -51,31 +52,35 @@ private data class ChipStyle(
 private fun priorityChipStyle(priority: Priority): ChipStyle {
     return when (priority) {
         Priority.HIGH -> ChipStyle(
-            text = priority.name,
+            text = "Alta",
             backgroundColor = ChipPrioridadeAltaBg,
             contentColor = ChipPrioridadeAltaText
         )
         Priority.MEDIUM -> ChipStyle(
-            text = priority.name,
+            text = "Média",
             backgroundColor = ChipPrioridadeMediaBg,
             contentColor = ChipPrioridadeMediaText
         )
         Priority.LOW -> ChipStyle(
-            text = priority.name,
+            text = "Baixa",
             backgroundColor = ChipPrioridadeBaixaBg,
             contentColor = ChipPrioridadeBaixaText
         )
     }
 }
 
-private fun statusChipStyle(task: Task, nowMillis: Long = System.currentTimeMillis()): ChipStyle {
+private fun statusChipStyle(task: Task): ChipStyle {
+    val today = LocalDate.now(ZoneId.systemDefault())
+    val dueDate = task.dueDate?.let {
+        Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate()
+    }
     return when {
         task.isCompleted -> ChipStyle(
             text = "Concluída",
             backgroundColor = ChipConcluidaBg,
             contentColor = ChipConcluidaText
         )
-        task.dueDate != null && task.dueDate < nowMillis -> ChipStyle(
+        dueDate != null && dueDate.isBefore(today) -> ChipStyle(
             text = "Atrasada",
             backgroundColor = ChipAtrasadaBg,
             contentColor = ChipAtrasadaText
@@ -92,16 +97,11 @@ private fun statusChipStyle(task: Task, nowMillis: Long = System.currentTimeMill
 fun TaskCard(
     task: Task,
     onClick: () -> Unit,
-    onToggleCompleted: () -> Unit
+    onToggleCompleted: () -> Unit,
+    onDelete: () -> Unit,
+    dueDateText: String
 ) {
     val isCompleted = task.isCompleted
-    val formattedDate =
-        SimpleDateFormat(
-            "dd/MM/yyyy",
-            Locale.getDefault()
-        ).format(
-            Date(task.createdAt)
-        )
     val priorityChip = priorityChipStyle(task.priority)
     val statusChip = statusChipStyle(task)
 
@@ -164,7 +164,7 @@ fun TaskCard(
                 ) {
 
                     Text(
-                        text = "Created at $formattedDate",
+                        text = dueDateText,
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.weight(1f)
                     )
@@ -182,6 +182,20 @@ fun TaskCard(
 
 
         }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+                horizontalArrangement = Arrangement.End
+            ) {
+                TextButton(onClick = onClick) {
+                    Text("Editar")
+                }
+                TextButton(onClick = onDelete) {
+                    Text("Eliminar", color = MaterialTheme.colorScheme.error)
+                }
+            }
     }
 
 
@@ -201,6 +215,8 @@ fun TaskCardPreview() {
             isCompleted = false
         ),
         onClick = {},
-        onToggleCompleted = {}
+        onToggleCompleted = {},
+        onDelete = {},
+        dueDateText = "Sem prazo"
     )
 }

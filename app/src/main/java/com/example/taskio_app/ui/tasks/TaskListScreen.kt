@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -33,9 +32,20 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.taskio_app.data.model.Priority
 import com.example.taskio_app.data.model.Task
+import com.example.taskio_app.data.model.TaskFilter
+import com.example.taskio_app.ui.components.OrdemTopBar
+import com.example.taskio_app.ui.components.SummaryCard
+import com.example.taskio_app.data.model.Ordenacao
+import com.example.taskio_app.ui.tasks.FilterSection
+import com.example.taskio_app.R
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 private enum class TaskStatusFilter {
     ALL, PENDING, OVERDUE, COMPLETED
@@ -51,6 +61,20 @@ private enum class TaskSortOption {
     PRIORITY_LOW_FIRST,
     DATE_NEAREST,
     DATE_FARTHEST
+}
+
+private fun TaskStatusFilter.toTaskFilter(): TaskFilter = when (this) {
+    TaskStatusFilter.ALL -> TaskFilter.TODOS
+    TaskStatusFilter.PENDING -> TaskFilter.PENDENTES
+    TaskStatusFilter.OVERDUE -> TaskFilter.ATRASADAS
+    TaskStatusFilter.COMPLETED -> TaskFilter.CONCLUIDAS
+}
+
+private fun TaskFilter.toTaskStatusFilter(): TaskStatusFilter = when (this) {
+    TaskFilter.TODOS -> TaskStatusFilter.ALL
+    TaskFilter.PENDENTES -> TaskStatusFilter.PENDING
+    TaskFilter.ATRASADAS -> TaskStatusFilter.OVERDUE
+    TaskFilter.CONCLUIDAS -> TaskStatusFilter.COMPLETED
 }
 
 @Composable
@@ -92,6 +116,11 @@ fun TaskListScreen(
     val totalCount = allTasks.size
     val pendingCount = allTasks.count { !it.isCompleted }
     val completedCount = allTasks.count { it.isCompleted }
+    val overdueCount = allTasks.count { task ->
+        !task.isCompleted && task.dueDate?.let {
+            Instant.ofEpochMilli(it).atZone(zone).toLocalDate().isBefore(today)
+        } == true
+    }
 
     // PESQUISA E FILTROS
 
@@ -197,40 +226,54 @@ fun TaskListScreen(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
 
-        // CABEÇALHO DESTAQUE
         item {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(26.dp),
-                color = MaterialTheme.colorScheme.primary
-            ) {
-                Column(modifier = Modifier.padding(20.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("A tua agenda", style = MaterialTheme.typography.headlineMedium,
-                                color = MaterialTheme.colorScheme.onPrimary)
-                            Text("$pendingCount por concluir · $totalCount tarefas", style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.82f))
-                        }
-                        Button(onClick = onCreateTask, shape = RoundedCornerShape(16.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.onPrimary,
-                                contentColor = MaterialTheme.colorScheme.primary)) { Text("+ Criar") }
-                    }
-                    Spacer(modifier = Modifier.height(20.dp))
-                    androidx.compose.material3.LinearProgressIndicator(
-                        progress = { if (totalCount == 0) 0f else completedCount.toFloat() / totalCount },
-                        modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.onPrimary,
-                        trackColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.22f)
+            OrdemTopBar(
+                orderLabel = if (selectedSort == TaskSortOption.DATE_NEAREST ||
+                    selectedSort == TaskSortOption.DATE_FARTHEST
+                ) Ordenacao.PRAZO.label else Ordenacao.PRIORIDADE.label,
+                onOrderClick = {
+                    selectedSort = if (selectedSort == TaskSortOption.DATE_NEAREST ||
+                        selectedSort == TaskSortOption.DATE_FARTHEST
+                    ) TaskSortOption.PRIORITY_HIGH_FIRST else TaskSortOption.DATE_NEAREST
+                },
+                logo = {
+                    Image(
+                        painter = painterResource(R.drawable.ordem_cone_do_app),
+                        contentDescription = "Logo Taskio",
+                        modifier = Modifier.height(40.dp)
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("$completedCount concluídas", style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.82f))
-                        Text("$totalCount no total", style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.82f))
-                    }
+                }
+            )
+        }
+
+        item {
+            SummaryCard(
+                pendentes = pendingCount,
+                concluidas = completedCount,
+                atrasadas = overdueCount
+            )
+        }
+
+        item {
+            FilterSection(
+                selectedFilter = selectedStatus.toTaskFilter(),
+                onFilterSelected = { selectedStatus = it.toTaskStatusFilter() }
+            )
+        }
+
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text("A tua agenda", style = MaterialTheme.typography.titleLarge)
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     TextButton(onClick = onGoToStatistics) {
-                        Text("Ver estatísticas", color = MaterialTheme.colorScheme.onPrimary)
+                        Text("Estatísticas")
+                    }
+                    Button(onClick = onCreateTask) {
+                        Text("+ Criar")
                     }
                 }
             }
@@ -380,17 +423,20 @@ fun TaskListScreen(
                 items = sortedTasks,
                 key = { it.id }
             ) { task ->
-                TaskItem(
+                TaskCard(
                     task = task,
-                    onCheckedChange = {
-                        onToggleCompletion(task.id)
-                    },
-                    onEdit = {
+                    onClick = {
                         onEditTask(task.id)
+                    },
+                    onToggleCompleted = {
+                        onToggleCompletion(task.id)
                     },
                     onDelete = {
                         taskToDelete = task
-                    }
+                    },
+                    dueDateText = task.dueDate?.let {
+                        SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date(it))
+                    } ?: "Sem prazo"
                 )
             }
         }

@@ -38,7 +38,7 @@ class MainActivity : ComponentActivity() {
         )[TaskViewModel::class.java]
 
         setContent {
-            Taskio_AppTheme {
+            Taskio_AppTheme(dynamicColor = false) {
 
                 var showSplash by remember {
                     mutableStateOf(true)
