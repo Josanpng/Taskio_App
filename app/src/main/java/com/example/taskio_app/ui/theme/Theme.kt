@@ -9,28 +9,55 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = TerracotaClaro,
+    onPrimary = Terracota,
+    primaryContainer = TerracotaContainer,
+    onPrimaryContainer = Color.White,
+    secondary = VerdePetroleoContainer,
+    onSecondary = VerdePetroleoEscuro,
+    secondaryContainer = VerdePetroleoEscuro,
+    onSecondaryContainer = VerdePetroleoContainer,
+    tertiary = AzulApoio,
+    onTertiary = Color.White,
+    background = TextoEscuro,
+    onBackground = TextoClaro,
+    surface = TextoEscuro,
+    onSurface = TextoClaro,
+    error = ErroContainer,
+    onError = Erro,
+    outline = Outline
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
+    primary = Primary,
+    onPrimary = OnPrimary,
+    primaryContainer = TerracotaClaro,
+    onPrimaryContainer = Terracota,
+    secondary = Secondary,
+    onSecondary = OnSecondary,
+    secondaryContainer = VerdePetroleoContainer,
+    onSecondaryContainer = VerdePetroleoEscuro,
+    tertiary = AzulApoio,
     onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    background = Background,
+    onBackground = OnBackground,
+    surface = Surface,
+    onSurface = OnSurface,
+    surfaceVariant = SurfaceContainer,
+    onSurfaceVariant = TextoSecundario,
+    surfaceContainerLow = LinhoSuave,
+    surfaceContainer = SurfaceContainer,
+    surfaceContainerHigh = SurfaceContainerHigh,
+    surfaceContainerHighest = SurfaceContainerHighest,
+    outline = Outline,
+    outlineVariant = BordaSutil,
+    error = Erro,
+    onError = Color.White,
+    errorContainer = ErroContainer
 )
 
 @Composable

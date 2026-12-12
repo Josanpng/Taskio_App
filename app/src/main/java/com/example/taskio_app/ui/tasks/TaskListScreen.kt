@@ -61,6 +61,7 @@ fun TaskListScreen(
     onEditTask: (Int) -> Unit,
     onDeleteTask: (Int) -> Unit,
     onToggleCompletion: (Int) -> Unit,
+    onGoToStatistics: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var taskToDelete by remember {
@@ -227,6 +228,9 @@ fun TaskListScreen(
                             color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.82f))
                         Text("$totalCount no total", style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.82f))
+                    }
+                    TextButton(onClick = onGoToStatistics) {
+                        Text("Ver estatísticas", color = MaterialTheme.colorScheme.onPrimary)
                     }
                 }
             }
