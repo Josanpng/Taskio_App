@@ -1,3 +1,4 @@
+
 package com.example.taskio_app.ui.components
 
 import androidx.compose.material3.NavigationBar
@@ -10,6 +11,7 @@ import com.example.taskio_app.navigation.Screen
 fun TaskioBottomBar(
     currentRoute: String?,
     onTasksClick: () -> Unit,
+    onCalendarClick: () -> Unit,
     onStatisticsClick: () -> Unit
 ) {
     NavigationBar {
@@ -22,6 +24,17 @@ fun TaskioBottomBar(
             },
             label = {
                 Text("Tarefas")
+            }
+        )
+
+        NavigationBarItem(
+            selected = currentRoute == Screen.Calendar.route,
+            onClick = onCalendarClick,
+            icon = {
+                Text("▦")
+            },
+            label = {
+                Text("Calendário")
             }
         )
 

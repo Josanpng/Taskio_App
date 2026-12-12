@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.Taskio_App.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#FAF7EF</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/taskio_splash_icon</item>
+        <item name="postSplashScreenTheme">@style/Theme.Taskio_App</item>
+    </style>
+</resources>

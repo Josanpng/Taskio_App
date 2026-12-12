@@ -1,3 +1,4 @@
+
 package com.example.taskio_app.data.local
 
 import androidx.room3.Dao
@@ -10,6 +11,7 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface TaskDao {
+
     @Insert
     suspend fun insertTask(task: TaskEntity)
 
@@ -25,11 +27,33 @@ interface TaskDao {
     @Query("SELECT * FROM tasks WHERE isCompleted = 1")
     fun listDoneTasks(): Flow<List<TaskEntity>>
 
-    @Query("SELECT * FROM tasks WHERE isCompleted = 0 AND (dueDate IS NULL OR dueDate >= :startOfToday)")
+    @Query("""
+        SELECT * FROM tasks
+        WHERE isCompleted = 0
+        AND (dueDate IS NULL OR dueDate >= :startOfToday)
+    """)
     fun listPendingTasks(startOfToday: Long): Flow<List<TaskEntity>>
 
-    @Query("SELECT * FROM tasks WHERE isCompleted = 0 AND dueDate IS NOT NULL AND dueDate < :startOfToday")
+    @Query("""
+        SELECT * FROM tasks
+        WHERE isCompleted = 0
+        AND dueDate IS NOT NULL
+        AND dueDate < :startOfToday
+    """)
     fun listOverdueTasks(startOfToday: Long): Flow<List<TaskEntity>>
+
+    // Tarefas dentro de um intervalo de datas (calendário)
+    @Query("""
+        SELECT * FROM tasks
+        WHERE dueDate IS NOT NULL
+        AND dueDate >= :startDate
+        AND dueDate < :endDateExclusive
+        ORDER BY dueDate ASC
+    """)
+    fun listTasksBetweenDates(
+        startDate: Long,
+        endDateExclusive: Long
+    ): Flow<List<TaskEntity>>
 
     @Query("SELECT COUNT(*) FROM tasks")
     fun countAllTasks(): Flow<Int>
@@ -37,8 +61,10 @@ interface TaskDao {
     @Query("SELECT COUNT(*) FROM tasks WHERE isCompleted = 1")
     fun countDoneTasks(): Flow<Int>
 
-    @Query("SELECT priority,COUNT(*) AS total FROM tasks GROUP BY priority")
+    @Query("""
+        SELECT priority, COUNT(*) AS total
+        FROM tasks
+        GROUP BY priority
+    """)
     fun countByPriority(): Flow<List<PriorityCount>>
-
-
 }
