@@ -1,5 +1,12 @@
 package com.example.taskio_app.data
 
+import com.example.taskio_app.data.model.PriorityCount
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
 import android.content.Context
 import androidx.room3.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
@@ -509,6 +516,391 @@ class TaskRepositoryTest {
 
         } finally {
             context.deleteDatabase(databaseName)
+        }
+    }
+    // ========================================
+    // TESTES DE ESTATÍSTICAS POR PRIORIDADE
+    // PR #9
+    // ========================================
+
+    private fun assertPriorityCounts(
+        counts: List<PriorityCount>,
+        low: Int,
+        medium: Int,
+        high: Int
+    ) {
+        assertEquals(3, counts.size)
+
+        assertEquals(
+            mapOf(
+                Priority.LOW to low,
+                Priority.MEDIUM to medium,
+                Priority.HIGH to high
+            ),
+            counts.associate { it.priority to it.total }
+        )
+    }
+
+    // DB17 — Banco vazio
+
+    @Test
+    fun db17_emptyPriorityCounts() = runDatabaseTest {
+
+        val counts = repository
+            .getCountByPriority()
+            .first()
+
+        assertPriorityCounts(counts, 0, 0, 0)
+    }
+
+    // DB18 — Somente prioridade baixa
+
+    @Test
+    fun db18_onlyLowPriority() = runDatabaseTest {
+
+        repository.addTask(
+            createTask(priority = Priority.LOW)
+        )
+
+        val counts = repository
+            .getCountByPriority()
+            .first()
+
+        assertPriorityCounts(counts, 1, 0, 0)
+    }
+
+    // DB19 — Somente prioridade média
+
+    @Test
+    fun db19_onlyMediumPriority() = runDatabaseTest {
+
+        repository.addTask(
+            createTask(priority = Priority.MEDIUM)
+        )
+
+        val counts = repository
+            .getCountByPriority()
+            .first()
+
+        assertPriorityCounts(counts, 0, 1, 0)
+    }
+
+    // DB20 — Somente prioridade alta
+
+    @Test
+    fun db20_onlyHighPriority() = runDatabaseTest {
+
+        repository.addTask(
+            createTask(priority = Priority.HIGH)
+        )
+
+        val counts = repository
+            .getCountByPriority()
+            .first()
+
+        assertPriorityCounts(counts, 0, 0, 1)
+    }
+
+    // DB21 — Distribuição mista
+
+    @Test
+    fun db21_mixedPriorityCounts() = runDatabaseTest {
+
+        repeat(2) {
+            repository.addTask(
+                createTask(priority = Priority.LOW)
+            )
+        }
+
+        repeat(3) {
+            repository.addTask(
+                createTask(priority = Priority.MEDIUM)
+            )
+        }
+
+        repeat(4) {
+            repository.addTask(
+                createTask(priority = Priority.HIGH)
+            )
+        }
+
+        val counts = repository
+            .getCountByPriority()
+            .first()
+
+        assertPriorityCounts(counts, 2, 3, 4)
+
+        assertEquals(
+            repository.getAllTasks().first().size,
+            counts.sumOf { it.total }
+        )
+    }
+
+    // DB22 — Incremento após criação
+
+    @Test
+    fun db22_priorityCountAfterInsertion() = runDatabaseTest {
+
+        repository.addTask(
+            createTask(priority = Priority.HIGH)
+        )
+
+        assertPriorityCounts(
+            repository.getCountByPriority().first(),
+            0, 0, 1
+        )
+
+        repository.addTask(
+            createTask(priority = Priority.HIGH)
+        )
+
+        assertPriorityCounts(
+            repository.getCountByPriority().first(),
+            0, 0, 2
+        )
+    }
+
+    // DB23 — Alteração de prioridade
+
+    @Test
+    fun db23_priorityCountAfterUpdate() = runDatabaseTest {
+
+        repository.addTask(
+            createTask(priority = Priority.LOW)
+        )
+
+        val task = repository
+            .getAllTasks()
+            .first()
+            .single()
+
+        assertPriorityCounts(
+            repository.getCountByPriority().first(),
+            1, 0, 0
+        )
+
+        repository.updateTask(
+            task.copy(priority = Priority.HIGH)
+        )
+
+        assertPriorityCounts(
+            repository.getCountByPriority().first(),
+            0, 0, 1
+        )
+
+        val updated = repository
+            .getAllTasks()
+            .first()
+            .single()
+
+        assertEquals(task.id, updated.id)
+        assertEquals(Priority.HIGH, updated.priority)
+    }
+
+    // DB24 — Decremento após exclusão
+
+    @Test
+    fun db24_priorityCountAfterDeletion() = runDatabaseTest {
+
+        repeat(2) {
+            repository.addTask(
+                createTask(priority = Priority.MEDIUM)
+            )
+        }
+
+        repository.addTask(
+            createTask(priority = Priority.HIGH)
+        )
+
+        assertPriorityCounts(
+            repository.getCountByPriority().first(),
+            0, 2, 1
+        )
+
+        val taskToDelete = repository
+            .getAllTasks()
+            .first()
+            .first { it.priority == Priority.MEDIUM }
+
+        repository.deleteTask(taskToDelete)
+
+        assertPriorityCounts(
+            repository.getCountByPriority().first(),
+            0, 1, 1
+        )
+    }
+
+    // DB25 — Conclusão não altera a prioridade
+
+    @Test
+    fun db25_priorityCountAfterCompletion() = runDatabaseTest {
+
+        repository.addTask(
+            createTask(priority = Priority.HIGH)
+        )
+
+        val task = repository
+            .getAllTasks()
+            .first()
+            .single()
+
+        assertPriorityCounts(
+            repository.getCountByPriority().first(),
+            0, 0, 1
+        )
+
+        repository.updateTask(
+            task.copy(isCompleted = true)
+        )
+
+        assertPriorityCounts(
+            repository.getCountByPriority().first(),
+            0, 0, 1
+        )
+
+        assertEquals(
+            1,
+            repository.getDoneTasks().first().size
+        )
+    }
+
+    // DB26 — Exclusão da última tarefa
+
+    @Test
+    fun db26_priorityCountsAfterLastDeletion() = runDatabaseTest {
+
+        repository.addTask(
+            createTask(priority = Priority.LOW)
+        )
+
+        val task = repository
+            .getAllTasks()
+            .first()
+            .single()
+
+        repository.deleteTask(task)
+
+        assertTrue(
+            repository.getAllTasks().first().isEmpty()
+        )
+
+        assertPriorityCounts(
+            repository.getCountByPriority().first(),
+            0, 0, 0
+        )
+    }
+
+    // DB27 — Ordem das prioridades
+
+    @Test
+    fun db27_priorityCountsOrder() = runDatabaseTest {
+
+        repository.addTask(
+            createTask(priority = Priority.HIGH)
+        )
+
+        repository.addTask(
+            createTask(priority = Priority.LOW)
+        )
+
+        repository.addTask(
+            createTask(priority = Priority.MEDIUM)
+        )
+
+        val counts = repository
+            .getCountByPriority()
+            .first()
+
+        assertEquals(
+            listOf(
+                Priority.LOW,
+                Priority.MEDIUM,
+                Priority.HIGH
+            ),
+            counts.map { it.priority }
+        )
+
+        assertPriorityCounts(counts, 1, 1, 1)
+    }
+
+    // DB28 — Reatividade do Flow
+
+    @Test
+    fun db28_reactivePriorityCounts() = runDatabaseTest {
+
+        coroutineScope {
+
+            val emissions =
+                Channel<List<PriorityCount>>(
+                    Channel.UNLIMITED
+                )
+
+            val observer = launch {
+
+                repository
+                    .getCountByPriority()
+                    .distinctUntilChanged()
+                    .collect { counts ->
+                        emissions.send(counts)
+                    }
+            }
+
+            try {
+
+                // Emissão inicial: banco vazio
+
+                assertPriorityCounts(
+                    emissions.receive(),
+                    0, 0, 0
+                )
+
+                // Inserção
+
+                repository.addTask(
+                    createTask(priority = Priority.LOW)
+                )
+
+                assertPriorityCounts(
+                    emissions.receive(),
+                    1, 0, 0
+                )
+
+                val task = repository
+                    .getAllTasks()
+                    .first()
+                    .single()
+
+                // Alteração de prioridade
+
+                repository.updateTask(
+                    task.copy(priority = Priority.HIGH)
+                )
+
+                assertPriorityCounts(
+                    emissions.receive(),
+                    0, 0, 1
+                )
+
+                // Exclusão
+
+                val updated = repository
+                    .getAllTasks()
+                    .first()
+                    .single()
+
+                repository.deleteTask(updated)
+
+                assertPriorityCounts(
+                    emissions.receive(),
+                    0, 0, 0
+                )
+
+            } finally {
+
+                observer.cancelAndJoin()
+
+                emissions.cancel()
+            }
         }
     }
 }
