@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.Taskio_App" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#FAF7EF</item>
+        <item name="android:colorAccent">#006B63</item>
+        <item name="android:statusBarColor">#FAF7EF</item>
+        <item name="android:navigationBarColor">#FAF7EF</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+
+</resources>

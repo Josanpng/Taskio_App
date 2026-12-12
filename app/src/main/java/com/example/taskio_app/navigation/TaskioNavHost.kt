@@ -45,6 +45,8 @@ import com.example.taskio_app.ui.tasks.TaskForm
 import com.example.taskio_app.ui.tasks.TaskListScreen
 import com.example.taskio_app.ui.viewmodel.TaskUiState
 import com.example.taskio_app.ui.viewmodel.TaskViewModel
+import com.example.taskio_app.data.model.TaskStatus
+import com.example.taskio_app.data.model.statusAt
 
 @Composable
 fun TaskioNavHost(
@@ -224,19 +226,15 @@ fun TaskioNavHost(
                     val filteredTasks = when (filter) {
 
                         "pending" -> tasks.filter {
-                            !it.isCompleted
+                            it.statusAt(now) == TaskStatus.PENDING
                         }
 
                         "completed" -> tasks.filter {
-                            it.isCompleted
+                            it.statusAt(now) == TaskStatus.COMPLETED
                         }
 
-                        "overdue" -> tasks.filter { task ->
-
-                            !task.isCompleted &&
-                                    task.dueDate?.let {
-                                        it < now
-                                    } == true
+                        "overdue" -> tasks.filter {
+                            it.statusAt(now) == TaskStatus.OVERDUE
                         }
 
                         else -> tasks
@@ -273,6 +271,8 @@ fun TaskioNavHost(
                             tasks = filteredTasks,
 
                             allTasks = tasks,
+
+			    currentTime = state.currentTime,
 
                             onCreateTask = {
 

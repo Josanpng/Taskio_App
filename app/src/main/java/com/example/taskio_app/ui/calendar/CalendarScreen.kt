@@ -17,6 +17,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.taskio_app.data.model.Priority
 import com.example.taskio_app.data.model.Task
+import com.example.taskio_app.data.model.TaskStatus
+import com.example.taskio_app.data.model.statusAt
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -33,11 +35,9 @@ fun CalendarScreen(
     onEditTask: (Int) -> Unit,
     onToggleCompletion: (Int) -> Unit
 ) {
-    val zone = remember {
-        ZoneId.systemDefault()
-    }
+    val zone = ZoneId.systemDefault()
 
-    val today = remember(currentTime) {
+    val today = remember(currentTime, zone) {
         Instant.ofEpochMilli(currentTime)
             .atZone(zone)
             .toLocalDate()
@@ -111,17 +111,18 @@ fun CalendarScreen(
 
     // CLASSIFICAR TAREFAS
 
-    val overdueTasks = agendaTasks.filter { (date, task) ->
-        !task.isCompleted && date.isBefore(today)
+    val agendaTasksByStatus = agendaTasks.groupBy { (_, task) ->
+        task.statusAt(currentTime, zone)
     }
 
-    val pendingTasks = agendaTasks.filter { (date, task) ->
-        !task.isCompleted && !date.isBefore(today)
-    }
+    val overdueTasks =
+        agendaTasksByStatus[TaskStatus.OVERDUE].orEmpty()
 
-    val completedTasks = agendaTasks.filter { (_, task) ->
-        task.isCompleted
-    }
+    val pendingTasks =
+        agendaTasksByStatus[TaskStatus.PENDING].orEmpty()
+
+    val completedTasks =
+        agendaTasksByStatus[TaskStatus.COMPLETED].orEmpty()
 
     val weekDays = listOf(
         "Seg", "Ter", "Qua", "Qui",
@@ -478,16 +479,23 @@ fun CalendarScreen(
                             key = { "task-$date-${it.id}" }
                         ) { task ->
 
-                            val taskStatus = when {
-                                task.isCompleted -> "Concluída"
-                                date.isBefore(today) -> "Atrasada"
-                                else -> "Pendente"
+                            val status = task.statusAt(currentTime, zone)
+
+                            val taskStatus = when (status) {
+                                TaskStatus.COMPLETED -> "Concluída"
+                                TaskStatus.OVERDUE -> "Atrasada"
+                                TaskStatus.PENDING -> "Pendente"
                             }
 
-                            val statusColor = when (taskStatus) {
-                                "Concluída" -> Color(0xFF2E7D32)
-                                "Atrasada" -> MaterialTheme.colorScheme.error
-                                else -> MaterialTheme.colorScheme.onSurfaceVariant
+                            val statusColor = when (status) {
+                                TaskStatus.COMPLETED ->
+                                    Color(0xFF2E7D32)
+
+                                TaskStatus.OVERDUE ->
+                                    MaterialTheme.colorScheme.error
+
+                                TaskStatus.PENDING ->
+                                    MaterialTheme.colorScheme.onSurfaceVariant
                             }
 
                             TaskAgendaCard(

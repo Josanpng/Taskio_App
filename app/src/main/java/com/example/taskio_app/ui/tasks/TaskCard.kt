@@ -25,6 +25,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.taskio_app.data.model.Priority
 import com.example.taskio_app.data.model.Task
+import com.example.taskio_app.data.model.TaskStatus
+import com.example.taskio_app.data.model.statusAt
 import com.example.taskio_app.ui.components.TaskChip
 import com.example.taskio_app.ui.theme.ChipAtrasadaBg
 import com.example.taskio_app.ui.theme.ChipAtrasadaText
@@ -39,8 +41,6 @@ import com.example.taskio_app.ui.theme.ChipPrioridadeBaixaText
 import com.example.taskio_app.ui.theme.ChipPrioridadeMediaBg
 import com.example.taskio_app.ui.theme.ChipPrioridadeMediaText
 import com.example.taskio_app.ui.theme.Outline
-import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneId
 
 private data class ChipStyle(
@@ -69,23 +69,19 @@ private fun priorityChipStyle(priority: Priority): ChipStyle {
     }
 }
 
-private fun statusChipStyle(task: Task): ChipStyle {
-    val today = LocalDate.now(ZoneId.systemDefault())
-    val dueDate = task.dueDate?.let {
-        Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate()
-    }
-    return when {
-        task.isCompleted -> ChipStyle(
+private fun statusChipStyle(task: Task, currentTime: Long): ChipStyle {
+    return when (task.statusAt(currentTime, ZoneId.systemDefault())) {
+        TaskStatus.COMPLETED -> ChipStyle(
             text = "Concluída",
             backgroundColor = ChipConcluidaBg,
             contentColor = ChipConcluidaText
         )
-        dueDate != null && dueDate.isBefore(today) -> ChipStyle(
+        TaskStatus.OVERDUE -> ChipStyle(
             text = "Atrasada",
             backgroundColor = ChipAtrasadaBg,
             contentColor = ChipAtrasadaText
         )
-        else -> ChipStyle(
+        TaskStatus.PENDING -> ChipStyle(
             text = "Pendente",
             backgroundColor = ChipPendenteBg,
             contentColor = ChipPendenteText
@@ -96,6 +92,7 @@ private fun statusChipStyle(task: Task): ChipStyle {
 @Composable
 fun TaskCard(
     task: Task,
+    currentTime: Long = System.currentTimeMillis(),
     onClick: () -> Unit,
     onToggleCompleted: () -> Unit,
     onDelete: () -> Unit,
@@ -103,7 +100,7 @@ fun TaskCard(
 ) {
     val isCompleted = task.isCompleted
     val priorityChip = priorityChipStyle(task.priority)
-    val statusChip = statusChipStyle(task)
+    val statusChip = statusChipStyle(task, currentTime)
 
     OutlinedCard(
         modifier = Modifier
