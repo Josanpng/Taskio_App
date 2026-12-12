@@ -1,5 +1,6 @@
 package com.example.taskio_app.ui.tasks
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -24,10 +25,68 @@ import androidx.compose.ui.unit.dp
 import com.example.taskio_app.data.model.Priority
 import com.example.taskio_app.data.model.Task
 import com.example.taskio_app.ui.components.TaskChip
+import com.example.taskio_app.ui.theme.ChipAtrasadaBg
+import com.example.taskio_app.ui.theme.ChipAtrasadaText
+import com.example.taskio_app.ui.theme.ChipConcluidaBg
+import com.example.taskio_app.ui.theme.ChipConcluidaText
+import com.example.taskio_app.ui.theme.ChipPendenteBg
+import com.example.taskio_app.ui.theme.ChipPendenteText
+import com.example.taskio_app.ui.theme.ChipPrioridadeAltaBg
+import com.example.taskio_app.ui.theme.ChipPrioridadeAltaText
+import com.example.taskio_app.ui.theme.ChipPrioridadeBaixaBg
+import com.example.taskio_app.ui.theme.ChipPrioridadeBaixaText
+import com.example.taskio_app.ui.theme.ChipPrioridadeMediaBg
+import com.example.taskio_app.ui.theme.ChipPrioridadeMediaText
+import com.example.taskio_app.ui.theme.Outline
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+private data class ChipStyle(
+    val text: String,
+    val backgroundColor: Color,
+    val contentColor: Color
+)
+
+private fun priorityChipStyle(priority: Priority): ChipStyle {
+    return when (priority) {
+        Priority.HIGH -> ChipStyle(
+            text = priority.name,
+            backgroundColor = ChipPrioridadeAltaBg,
+            contentColor = ChipPrioridadeAltaText
+        )
+        Priority.MEDIUM -> ChipStyle(
+            text = priority.name,
+            backgroundColor = ChipPrioridadeMediaBg,
+            contentColor = ChipPrioridadeMediaText
+        )
+        Priority.LOW -> ChipStyle(
+            text = priority.name,
+            backgroundColor = ChipPrioridadeBaixaBg,
+            contentColor = ChipPrioridadeBaixaText
+        )
+    }
+}
+
+private fun statusChipStyle(task: Task, nowMillis: Long = System.currentTimeMillis()): ChipStyle {
+    return when {
+        task.isCompleted -> ChipStyle(
+            text = "Concluída",
+            backgroundColor = ChipConcluidaBg,
+            contentColor = ChipConcluidaText
+        )
+        task.dueDate != null && task.dueDate < nowMillis -> ChipStyle(
+            text = "Atrasada",
+            backgroundColor = ChipAtrasadaBg,
+            contentColor = ChipAtrasadaText
+        )
+        else -> ChipStyle(
+            text = "Pendente",
+            backgroundColor = ChipPendenteBg,
+            contentColor = ChipPendenteText
+        )
+    }
+}
 
 @Composable
 fun TaskCard(
@@ -43,11 +102,18 @@ fun TaskCard(
         ).format(
             Date(task.createdAt)
         )
+    val priorityChip = priorityChipStyle(task.priority)
+    val statusChip = statusChipStyle(task)
+
     OutlinedCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp)
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(
+            width = 1.dp,
+            color = Outline
+        )
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -70,41 +136,43 @@ fun TaskCard(
             }
 
             Column(
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = task.title,
-                        style = MaterialTheme.typography.titleSmall
-
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.weight(1f)
                     )
                     TaskChip(
-                        text = task.priority.name,
-                        backgroundColor = Color.Red,
-                        contentColor = Color.White
+                        text = priorityChip.text,
+                        backgroundColor = priorityChip.backgroundColor,
+                        contentColor = priorityChip.contentColor
                     )
 
                 }
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
 
                     Text(
                         text = "Created at $formattedDate",
-                        style = MaterialTheme.typography.bodySmall
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.weight(1f)
                     )
 
                     TaskChip(
-                        text = task.priority.name,
-                        backgroundColor = Color.Red,
-                        contentColor = Color.White
+                        text = statusChip.text,
+                        backgroundColor = statusChip.backgroundColor,
+                        contentColor = statusChip.contentColor
                     )
 
                 }
