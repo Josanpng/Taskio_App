@@ -33,8 +33,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.taskio_app.data.model.Priority
 import com.example.taskio_app.data.model.Task
+import com.example.taskio_app.data.model.TaskStatus
+import com.example.taskio_app.data.model.statusAt
 import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneId
 
 private enum class TaskStatusFilter {
@@ -61,7 +62,8 @@ fun TaskListScreen(
     onEditTask: (Int) -> Unit,
     onDeleteTask: (Int) -> Unit,
     onToggleCompletion: (Int) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    currentTime: Long = System.currentTimeMillis()
 ) {
     var taskToDelete by remember {
         mutableStateOf<Task?>(null)
@@ -83,14 +85,34 @@ fun TaskListScreen(
         mutableStateOf(TaskSortOption.DEFAULT)
     }
 
-    val zone = remember { ZoneId.systemDefault() }
-    val today = LocalDate.now(zone)
+    val zone = ZoneId.systemDefault()
+
+    val today = remember(currentTime, zone) {
+        Instant.ofEpochMilli(currentTime)
+            .atZone(zone)
+            .toLocalDate()
+    }
 
     // CONTADORES
 
     val totalCount = allTasks.size
-    val pendingCount = allTasks.count { !it.isCompleted }
-    val completedCount = allTasks.count { it.isCompleted }
+
+    val statusCounts = remember(allTasks, today, zone) {
+        allTasks.groupingBy {
+            it.statusAt(currentTime, zone)
+        }.eachCount()
+    }
+
+    val pendingCount =
+        statusCounts[TaskStatus.PENDING] ?: 0
+
+    val overdueCount =
+        statusCounts[TaskStatus.OVERDUE] ?: 0
+
+    val completedCount =
+        statusCounts[TaskStatus.COMPLETED] ?: 0
+
+    val unfinishedCount = pendingCount + overdueCount
 
     // PESQUISA E FILTROS
 
@@ -109,26 +131,20 @@ fun TaskListScreen(
                 ignoreCase = true
             )
 
-            val taskDate = task.dueDate?.let {
-                Instant.ofEpochMilli(it)
-                    .atZone(zone)
-                    .toLocalDate()
-            }
+            val status = task.statusAt(currentTime, zone)
 
             val matchesStatus = when (selectedStatus) {
+
                 TaskStatusFilter.ALL -> true
 
                 TaskStatusFilter.PENDING ->
-                    !task.isCompleted &&
-                            (taskDate == null || !taskDate.isBefore(today))
+                    status == TaskStatus.PENDING
 
                 TaskStatusFilter.OVERDUE ->
-                    !task.isCompleted &&
-                            taskDate != null &&
-                            taskDate.isBefore(today)
+                    status == TaskStatus.OVERDUE
 
                 TaskStatusFilter.COMPLETED ->
-                    task.isCompleted
+                    status == TaskStatus.COMPLETED
             }
 
             val matchesPriority = when (selectedPriority) {
@@ -208,7 +224,7 @@ fun TaskListScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Text("A tua agenda", style = MaterialTheme.typography.headlineMedium,
                                 color = MaterialTheme.colorScheme.onPrimary)
-                            Text("$pendingCount por concluir · $totalCount tarefas", style = MaterialTheme.typography.bodyMedium,
+                            Text("$unfinishedCount por concluir · $totalCount tarefas", style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.82f))
                         }
                         Button(onClick = onCreateTask, shape = RoundedCornerShape(16.dp),
@@ -378,6 +394,7 @@ fun TaskListScreen(
             ) { task ->
                 TaskItem(
                     task = task,
+		    currentTime = currentTime,
                     onCheckedChange = {
                         onToggleCompletion(task.id)
                     },
