@@ -26,10 +26,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.taskio_app.data.model.Priority
 import com.example.taskio_app.data.model.Task
+import com.example.taskio_app.data.model.TaskStatus
+import com.example.taskio_app.data.model.statusAt
 import java.text.SimpleDateFormat
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
 import java.util.Date
 import java.util.Locale
 
@@ -38,20 +37,13 @@ fun TaskItem(
     task: Task,
     onCheckedChange: (Boolean) -> Unit,
     onEdit: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    currentTime: Long = System.currentTimeMillis()
 ) {
-    val zone = ZoneId.systemDefault()
-    val today = LocalDate.now(zone)
 
-    val dueDate = task.dueDate?.let {
-        Instant.ofEpochMilli(it)
-            .atZone(zone)
-            .toLocalDate()
-    }
+    val status = task.statusAt(currentTime)
 
-    val isOverdue = !task.isCompleted &&
-            dueDate != null &&
-            dueDate.isBefore(today)
+    val isOverdue = status == TaskStatus.OVERDUE
 
     val priorityColor = when (task.priority) {
         Priority.LOW -> Color(0xFF2E7D32)
@@ -65,16 +57,22 @@ fun TaskItem(
         Priority.HIGH -> "Alta"
     }
 
-    val statusLabel = when {
-        task.isCompleted -> "Concluída"
-        isOverdue -> "Atrasada"
-        else -> "Pendente"
+    val statusLabel = when (status) {
+        TaskStatus.COMPLETED -> "Concluída"
+        TaskStatus.OVERDUE -> "Atrasada"
+        TaskStatus.PENDING -> "Pendente"
     }
 
-    val statusColor = when {
-        task.isCompleted -> Color(0xFF2E7D32)
-        isOverdue -> MaterialTheme.colorScheme.error
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    val statusColor = when (status) {
+
+        TaskStatus.COMPLETED ->
+            Color(0xFF2E7D32)
+
+        TaskStatus.OVERDUE ->
+            MaterialTheme.colorScheme.error
+
+        TaskStatus.PENDING ->
+            MaterialTheme.colorScheme.onSurfaceVariant
     }
 
     val primaryTextColor =

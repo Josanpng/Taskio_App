@@ -16,6 +16,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.taskio_app.data.model.Priority
 import com.example.taskio_app.data.model.Task
+import com.example.taskio_app.data.model.TaskStatus
+import com.example.taskio_app.data.model.statusAt
 import kotlin.math.roundToInt
 
 @Composable
@@ -35,21 +37,17 @@ fun StatisticsPlaceholder(
         tasks.groupingBy { it.priority }.eachCount()
     }
 
-    val completed = tasks.count {
-        it.isCompleted
+    val statusCounts = remember(tasks, currentTime) {
+        tasks.groupingBy {
+            it.statusAt(currentTime)
+        }.eachCount()
     }
 
-    // Preserva a regra atual de tarefas pendentes.
-    val pending = tasks.count {
-        !it.isCompleted
-    }
+    val completed = statusCounts[TaskStatus.COMPLETED] ?: 0
 
-    val overdue = tasks.count { task ->
-        !task.isCompleted &&
-                task.dueDate?.let {
-                    it < currentTime
-                } == true
-    }
+    val pending = statusCounts[TaskStatus.PENDING] ?: 0
+
+    val overdue = statusCounts[TaskStatus.OVERDUE] ?: 0
 
     val progress = if (total > 0) {
         completed.toFloat() / total
