@@ -25,7 +25,7 @@ fun TaskChip(
             text = text,
             color = contentColor,
             modifier = Modifier.padding(
-                horizontal = 8.dp,
+                horizontal = 10.dp,
                 vertical = 4.dp
             )
         )
