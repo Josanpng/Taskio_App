@@ -29,6 +29,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.taskio_app.data.model.Task
+import com.example.taskio_app.data.model.TaskStatus
+import com.example.taskio_app.data.model.statusAt
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -45,12 +47,20 @@ fun StatisticsDetailScreen(
     onToggleCompletion: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val completedTasks = tasks.filter { it.isCompleted }
-    val pendingTasks = tasks.filter { !it.isCompleted }
-    val overdueTasks = tasks.filter { task ->
-        !task.isCompleted &&
-                task.dueDate?.let { it < currentTime } == true
+    val tasksByStatus = remember(tasks, currentTime) {
+        tasks.groupBy {
+        it.statusAt(currentTime)
+        }
     }
+
+    val completedTasks =
+        tasksByStatus[TaskStatus.COMPLETED].orEmpty()
+
+    val pendingTasks =
+        tasksByStatus[TaskStatus.PENDING].orEmpty()
+
+    val overdueTasks =
+        tasksByStatus[TaskStatus.OVERDUE].orEmpty()
 
     val detailTasks = when (type) {
         "pending" -> pendingTasks
@@ -158,6 +168,7 @@ fun StatisticsDetailScreen(
                 ) { task ->
                     DetailTaskCard(
                         task = task,
+			status = task.statusAt(currentTime),
                         isSaving = isSaving,
                         onEdit = { onEditTask(task.id) },
                         onDelete = { onDeleteTask(task.id) },
@@ -203,6 +214,7 @@ private fun SummaryItem(
 @Composable
 private fun DetailTaskCard(
     task: Task,
+    status: TaskStatus,
     isSaving: Boolean,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
@@ -273,11 +285,23 @@ private fun DetailTaskCard(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = if (task.isCompleted) "Concluída" else "Pendente",
+                text = when (status) {
+                    TaskStatus.COMPLETED -> "Concluída"
+                    TaskStatus.PENDING -> "Pendente"
+                    TaskStatus.OVERDUE -> "Atrasada"
+                },
                 style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary
-            )
+                color = when (status) {
+                    TaskStatus.COMPLETED ->
+                        MaterialTheme.colorScheme.primary
 
+                    TaskStatus.PENDING ->
+                        MaterialTheme.colorScheme.onSurfaceVariant
+
+                    TaskStatus.OVERDUE ->
+                        MaterialTheme.colorScheme.error
+                }
+            )
             Spacer(modifier = Modifier.height(16.dp))
 
             Row(
