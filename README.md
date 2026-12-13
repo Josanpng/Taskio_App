@@ -220,7 +220,7 @@ do GitHub.
 
 ### Download
 
-[**Baixar TaskIO v1.0.0 para Android**](https://github.com/Josanpng/Taskio_App/releases/download/v1.0.0/TaskIO-v1.0-release.apk)
+[**Baixar a versão mais recente do TaskIO para Android**](https://github.com/Josanpng/Taskio_App/releases/latest)
 
 1. Baixe o APK Release.
 2. Abra o arquivo no dispositivo Android.
@@ -349,3 +349,34 @@ de integração, revisão e resolução de problemas.
 Desenvolvido durante o HackSprint, em dezembro de 2026.
 
 **TaskIO — Organização, produtividade e acompanhamento de tarefas.**
+
+---
+
+## Atualização corretiva v1.0.1
+
+A versão v1.0.1 incorpora as correções homologadas no Pull Request #17.
+
+### Principais alterações
+
+- Correção dos contadores no modo escuro.
+- Correção da rolagem do calendário em orientação paisagem.
+- Agenda mensal com tarefas de todo o mês exibido.
+- Agenda semanal com tarefas da semana selecionada.
+- Padronização da identidade textual TaskIO.
+
+### Homologação da versão corretiva
+
+| Categoria | Resultado |
+| --- | ---: |
+| Testes unitários | 29/29 |
+| Testes instrumentados | 28/28 |
+| Verificações de atualização Release | 18/18 |
+| Total consolidado | 75/75 |
+
+Os resultados correspondem a diferentes etapas da homologação corretiva, sem contabilizar novamente as execuções repetidas.
+
+A atualização sobre a v1.0.0 foi validada sem desinstalação e com preservação dos dados.
+
+Consulte o [histórico de versões](CHANGELOG.md) para mais informações.
+
+[Consultar releases oficiais](https://github.com/Josanpng/Taskio_App/releases)

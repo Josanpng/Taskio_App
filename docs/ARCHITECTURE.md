@@ -324,3 +324,25 @@ A documentação descreve a arquitetura da versão oficial publicada em dezembro
 ---
 
 [Retornar ao README](../README.md)
+
+---
+
+## Evolução arquitetural na v1.0.1
+
+As alterações do Pull Request #17 foram concentradas na camada de apresentação.
+
+### Componentes envolvidos
+
+- CalendarScreen.
+- SummaryCard.
+- TaskListScreen.
+- OrdemTopBar.
+- SplashScreen.
+
+A atualização modificou a apresentação da agenda por períodos e o comportamento visual relacionado ao tema e à orientação do dispositivo.
+
+Não foram introduzidas alterações na estrutura do banco de dados, nas entidades, nos DAOs ou no Repository.
+
+A arquitetura de persistência e integração reativa permaneceu preservada.
+
+A atualização Release sobre a versão anterior foi homologada sem perda de dados.

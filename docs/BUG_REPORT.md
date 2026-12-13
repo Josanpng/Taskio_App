@@ -560,3 +560,46 @@ HackSprint — Dezembro de 2026.
 [Documentação de arquitetura](ARCHITECTURE.md)
 
 [Retornar ao README](../README.md)
+
+---
+
+## Defeitos identificados após a distribuição v1.0.0
+
+| ID | Descrição | Severidade | Situação |
+| --- | --- | --- | --- |
+| BUG-008 | Baixa legibilidade dos contadores no modo escuro | Média | Resolvido na v1.0.1 |
+| BUG-009 | Calendário sem rolagem adequada em paisagem | Média | Resolvido na v1.0.1 |
+| BUG-010 | Fundo branco do logotipo no modo escuro | Baixa | Pendente |
+| BUG-011 | Baixo contraste em componentes das estatísticas | Média | Pendente |
+| BUG-012 | Baixo contraste em componentes do calendário | Média | Pendente |
+
+### BUG-008 — Contadores no modo escuro
+
+O componente SummaryCard utilizava uma cor de fundo fixa incompatível com determinados elementos do tema escuro.
+
+A correção utilizou cores provenientes do MaterialTheme.colorScheme.
+
+Resultado: legibilidade validada nos temas claro e escuro.
+
+### BUG-009 — Calendário em paisagem
+
+O conteúdo do calendário não podia ser acessado integralmente em determinadas configurações de orientação horizontal.
+
+A estrutura de layout foi alterada para permitir rolagem vertical do conteúdo.
+
+Resultado: rolagem e acesso à agenda validados em paisagem.
+
+### BUG-010 a BUG-012 — Contraste visual
+
+Os problemas foram identificados por inspeção visual durante a homologação do PR #17.
+
+Não foram realizadas medições quantitativas de contraste ou auditorias completas de acessibilidade.
+
+Esses itens permanecem como melhorias pendentes e não bloquearam os cenários funcionais homologados.
+
+### Rastreabilidade das correções
+
+- Pull Request: #17.
+- Commit homologado: 9dcc01a.
+- Merge das correções: 1b86e5e.
+- Versão corretiva: v1.0.1.

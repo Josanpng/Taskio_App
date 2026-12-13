@@ -42,7 +42,7 @@ O dispositivo deverá possuir espaço livre suficiente para a instalação e o a
 
 Acesse a página oficial de distribuição:
 
-[Baixar TaskIO v1.0.0](https://github.com/Josanpng/Taskio_App/releases/download/v1.0.0/TaskIO-v1.0-release.apk)
+[Baixar a versão mais recente do TaskIO](https://github.com/Josanpng/Taskio_App/releases/latest)
 
 Também é possível consultar as versões disponíveis em:
 
@@ -297,7 +297,7 @@ Apresenta as atividades de forma organizada em uma semana.
 
 ### 16.3. Consulta por data
 
-Selecione uma data para consultar as tarefas associadas.
+Navegue entre meses ou semanas para consultar as tarefas com vencimento no período exibido.
 
 As tarefas sem vencimento não possuem uma data específica para apresentação no calendário.
 
@@ -388,7 +388,7 @@ O aplicativo permite manter uma visão centralizada das atividades pessoais.
 | APK não instala | Verificar a versão do Android, espaço disponível e origem do arquivo |
 | Conflito com instalação anterior | Verificar se existe uma versão assinada com outro certificado |
 | Nenhuma tarefa aparece | Conferir os filtros e o campo de pesquisa |
-| Tarefa não aparece no calendário | Verificar se possui vencimento e se a data selecionada corresponde à tarefa |
+| Tarefa não aparece no calendário | Verificar se possui vencimento e se a data pertence ao mês ou à semana exibida |
 | Tarefa aparece como atrasada | Conferir sua data de vencimento e estado de conclusão |
 | Tema diferente do esperado | Conferir as configurações de aparência do Android |
 | Aplicativo não inicia | Confirmar se foi instalada a versão oficial publicada |
@@ -432,6 +432,38 @@ O projeto integra interface Android, gerenciamento de tarefas, persistência loc
 
 **TaskIO — Organização, produtividade e acompanhamento de tarefas.**
 
-[Download oficial](https://github.com/Josanpng/Taskio_App/releases/tag/v1.0.0)
+[Download oficial](https://github.com/Josanpng/Taskio_App/releases/latest)
 
 [Retornar ao README](../README.md)
+
+---
+
+## Atualização do calendário na v1.0.1
+
+A partir da versão v1.0.1, o calendário apresenta as tarefas de acordo com o período exibido.
+
+### Visualização mensal
+
+A agenda mensal apresenta as tarefas com vencimento no mês exibido, inclusive quando pertencem a dias diferentes.
+
+### Visualização semanal
+
+A agenda semanal apresenta as tarefas com vencimento na semana selecionada.
+
+Semanas que atravessam meses ou anos incluem as tarefas pertencentes a todo o intervalo correspondente.
+
+### Indicadores
+
+Os indicadores de tarefas pendentes, concluídas e atrasadas acompanham o período exibido no calendário.
+
+Tarefas sem vencimento permanecem disponíveis na lista principal e nas estatísticas globais, mas não integram a agenda por datas.
+
+### Orientação paisagem
+
+É possível utilizar o calendário em orientação horizontal e realizar a rolagem vertical para acessar o conteúdo.
+
+### Atualização do aplicativo
+
+Usuários da versão v1.0.0 podem instalar o APK v1.0.1 sobre a instalação existente, sem desinstalar o aplicativo anterior.
+
+A atualização foi homologada com preservação das tarefas cadastradas.
