@@ -297,7 +297,7 @@ Apresenta as atividades de forma organizada em uma semana.
 
 ### 16.3. Consulta por data
 
-Selecione uma data para consultar as tarefas associadas.
+Navegue entre meses ou semanas para consultar as tarefas com vencimento no período exibido.
 
 As tarefas sem vencimento não possuem uma data específica para apresentação no calendário.
 
@@ -388,7 +388,7 @@ O aplicativo permite manter uma visão centralizada das atividades pessoais.
 | APK não instala | Verificar a versão do Android, espaço disponível e origem do arquivo |
 | Conflito com instalação anterior | Verificar se existe uma versão assinada com outro certificado |
 | Nenhuma tarefa aparece | Conferir os filtros e o campo de pesquisa |
-| Tarefa não aparece no calendário | Verificar se possui vencimento e se a data selecionada corresponde à tarefa |
+| Tarefa não aparece no calendário | Verificar se possui vencimento e se a data pertence ao mês ou à semana exibida |
 | Tarefa aparece como atrasada | Conferir sua data de vencimento e estado de conclusão |
 | Tema diferente do esperado | Conferir as configurações de aparência do Android |
 | Aplicativo não inicia | Confirmar se foi instalada a versão oficial publicada |
