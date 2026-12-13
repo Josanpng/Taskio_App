@@ -3,9 +3,9 @@ package com.example.taskio_app.ui.calendar
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -95,10 +95,14 @@ fun CalendarScreen(
 
     val weekEnd = weekStart.plusDays(6)
 
+    val firstDay = displayedMonth.atDay(1)
+    val daysInMonth = displayedMonth.lengthOfMonth()
+    val monthDates = (1..daysInMonth).map(displayedMonth::atDay)
+
     val agendaDates = if (isWeekView) {
         (0L..6L).map { weekStart.plusDays(it) }
     } else {
-        listOf(selectedDate)
+        monthDates
     }
 
     // TAREFAS DO PERÍODO SELECIONADO
@@ -129,14 +133,13 @@ fun CalendarScreen(
         "Sex", "Sáb", "Dom"
     )
 
-    val firstDay = displayedMonth.atDay(1)
-    val daysInMonth = displayedMonth.lengthOfMonth()
     val offset = firstDay.dayOfWeek.value - 1
     val totalCells = ((offset + daysInMonth + 6) / 7) * 7
 
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(16.dp)
     ) {
 
@@ -319,7 +322,7 @@ fun CalendarScreen(
                             ) {
                                 if (dayNumber in 1..daysInMonth) {
 
-                                    val date = displayedMonth.atDay(dayNumber)
+                                    val date = monthDates[dayNumber - 1]
 
                                     CalendarDayCell(
                                         date = date,
@@ -350,23 +353,25 @@ fun CalendarScreen(
             text = if (isWeekView) {
                 "Agenda da semana"
             } else {
-                selectedDate.format(dayFormatter)
-                    .replaceFirstChar { it.uppercase() }
+                "Agenda do mês"
             },
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold
         )
 
-        if (isWeekView) {
-            Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(4.dp))
 
-            Text(
-                text = "${weekStart.format(shortDateFormatter)} – " +
-                        weekEnd.format(shortDateFormatter),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+        Text(
+            text = if (isWeekView) {
+                "${weekStart.format(shortDateFormatter)} – " +
+                    weekEnd.format(shortDateFormatter)
+            } else {
+                displayedMonth.format(monthFormatter)
+                    .replaceFirstChar { it.uppercase() }
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
 
         Spacer(modifier = Modifier.height(12.dp))
 
@@ -407,14 +412,14 @@ fun CalendarScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f),
+                    .padding(vertical = 16.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = if (isWeekView) {
                         "Nenhuma tarefa nesta semana."
                     } else {
-                        "Nenhuma tarefa para este dia."
+                        "Nenhuma tarefa neste mês."
                     },
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -422,8 +427,8 @@ fun CalendarScreen(
 
         } else {
 
-            LazyColumn(
-                modifier = Modifier.weight(1f),
+            Column(
+                modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
 
@@ -435,9 +440,7 @@ fun CalendarScreen(
 
                     if (dayTasks.isNotEmpty()) {
 
-                        item(
-                            key = "day-$date"
-                        ) {
+                        Column {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -474,10 +477,7 @@ fun CalendarScreen(
                             )
                         }
 
-                        items(
-                            items = dayTasks,
-                            key = { "task-$date-${it.id}" }
-                        ) { task ->
+                        dayTasks.forEach { task ->
 
                             val status = task.statusAt(currentTime, zone)
 
