@@ -1,4 +1,3 @@
-
 package com.example.taskio_app.ui.tasks
 
 import androidx.compose.foundation.BorderStroke
@@ -12,6 +11,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -57,11 +57,13 @@ private fun priorityChipStyle(priority: Priority): ChipStyle {
             backgroundColor = ChipPrioridadeAltaBg,
             contentColor = ChipPrioridadeAltaText
         )
+
         Priority.MEDIUM -> ChipStyle(
             text = "Média",
             backgroundColor = ChipPrioridadeMediaBg,
             contentColor = ChipPrioridadeMediaText
         )
+
         Priority.LOW -> ChipStyle(
             text = "Baixa",
             backgroundColor = ChipPrioridadeBaixaBg,
@@ -70,18 +72,23 @@ private fun priorityChipStyle(priority: Priority): ChipStyle {
     }
 }
 
-private fun statusChipStyle(task: Task, currentTime: Long): ChipStyle {
+private fun statusChipStyle(
+    task: Task,
+    currentTime: Long
+): ChipStyle {
     return when (task.statusAt(currentTime, ZoneId.systemDefault())) {
         TaskStatus.COMPLETED -> ChipStyle(
             text = "Concluída",
             backgroundColor = ChipConcluidaBg,
             contentColor = ChipConcluidaText
         )
+
         TaskStatus.OVERDUE -> ChipStyle(
             text = "Atrasada",
             backgroundColor = ChipAtrasadaBg,
             contentColor = ChipAtrasadaText
         )
+
         TaskStatus.PENDING -> ChipStyle(
             text = "Pendente",
             backgroundColor = ChipPendenteBg,
@@ -111,21 +118,34 @@ fun TaskCard(
         border = BorderStroke(
             width = 1.dp,
             color = Outline
+        ),
+        colors = CardDefaults.outlinedCardColors(
+            containerColor = priorityChip.backgroundColor.copy(
+                alpha = 0.35f
+            )
         )
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+
+            // CHECKBOX REDONDO
+
             IconButton(
                 onClick = onToggleCompleted
             ) {
                 Icon(
-                    imageVector = if (isCompleted)
+                    imageVector = if (isCompleted) {
                         Icons.Default.CheckCircle
-                    else
-                        Icons.Default.RadioButtonUnchecked,
-                    contentDescription = "Toggle task completion"
+                    } else {
+                        Icons.Default.RadioButtonUnchecked
+                    },
+                    contentDescription = if (isCompleted) {
+                        "Tarefa concluída"
+                    } else {
+                        "Marcar como concluída"
+                    }
                 )
             }
 
@@ -133,7 +153,9 @@ fun TaskCard(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
+
                 // TÍTULO E PRIORIDADE
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -153,7 +175,11 @@ fun TaskCard(
                 }
 
                 // DESCRIÇÃO E CATEGORIA
-                if (task.notes.isNotBlank() || task.category.isNotBlank()) {
+
+                if (
+                    task.notes.isNotBlank() ||
+                    task.category.isNotBlank()
+                ) {
                     Column(
                         verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
@@ -176,6 +202,7 @@ fun TaskCard(
                 }
 
                 // DATA E ESTADO
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -197,10 +224,15 @@ fun TaskCard(
         }
 
         // AÇÕES
+
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+                .padding(
+                    start = 16.dp,
+                    end = 16.dp,
+                    bottom = 8.dp
+                ),
             horizontalArrangement = Arrangement.End
         ) {
             TextButton(onClick = onClick) {

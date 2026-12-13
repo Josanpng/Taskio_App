@@ -1,4 +1,3 @@
-
 package com.example.taskio_app.ui.calendar
 
 import androidx.compose.foundation.background
@@ -8,6 +7,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -19,6 +21,13 @@ import com.example.taskio_app.data.model.Priority
 import com.example.taskio_app.data.model.Task
 import com.example.taskio_app.data.model.TaskStatus
 import com.example.taskio_app.data.model.statusAt
+import com.example.taskio_app.ui.components.TaskChip
+import com.example.taskio_app.ui.theme.ChipPrioridadeAltaBg
+import com.example.taskio_app.ui.theme.ChipPrioridadeAltaText
+import com.example.taskio_app.ui.theme.ChipPrioridadeMediaBg
+import com.example.taskio_app.ui.theme.ChipPrioridadeMediaText
+import com.example.taskio_app.ui.theme.ChipPrioridadeBaixaBg
+import com.example.taskio_app.ui.theme.ChipPrioridadeBaixaText
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -364,7 +373,7 @@ fun CalendarScreen(
         Text(
             text = if (isWeekView) {
                 "${weekStart.format(shortDateFormatter)} – " +
-                    weekEnd.format(shortDateFormatter)
+                        weekEnd.format(shortDateFormatter)
             } else {
                 displayedMonth.format(monthFormatter)
                     .replaceFirstChar { it.uppercase() }
@@ -641,22 +650,30 @@ private fun TaskAgendaCard(
     onEdit: () -> Unit,
     onToggle: () -> Unit
 ) {
-    val priorityColor = when (task.priority) {
-        Priority.LOW -> Color(0xFF2E7D32)
-        Priority.MEDIUM -> Color(0xFFF9A825)
-        Priority.HIGH -> Color(0xFFC62828)
-    }
+    val priorityStyle = when (task.priority) {
+        Priority.HIGH -> Triple(
+            "Alta",
+            ChipPrioridadeAltaBg,
+            ChipPrioridadeAltaText
+        )
 
-    val priorityLabel = when (task.priority) {
-        Priority.LOW -> "Baixa"
-        Priority.MEDIUM -> "Média"
-        Priority.HIGH -> "Alta"
+        Priority.MEDIUM -> Triple(
+            "Média",
+            ChipPrioridadeMediaBg,
+            ChipPrioridadeMediaText
+        )
+
+        Priority.LOW -> Triple(
+            "Baixa",
+            ChipPrioridadeBaixaBg,
+            ChipPrioridadeBaixaText
+        )
     }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = priorityColor.copy(alpha = 0.08f)
+            containerColor = priorityStyle.second.copy(alpha = 0.35f)
         )
     ) {
         Row(
@@ -665,12 +682,25 @@ private fun TaskAgendaCard(
                 .padding(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Checkbox(
-                checked = task.isCompleted,
-                onCheckedChange = {
-                    onToggle()
-                }
-            )
+
+            // ÍCONE REDONDO DE CONCLUSÃO
+
+            IconButton(
+                onClick = onToggle
+            ) {
+                Icon(
+                    imageVector = if (task.isCompleted) {
+                        Icons.Default.CheckCircle
+                    } else {
+                        Icons.Default.RadioButtonUnchecked
+                    },
+                    contentDescription = if (task.isCompleted) {
+                        "Tarefa concluída"
+                    } else {
+                        "Marcar como concluída"
+                    }
+                )
+            }
 
             Column(
                 modifier = Modifier
@@ -701,16 +731,15 @@ private fun TaskAgendaCard(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(6.dp))
 
-                Text(
-                    text = "Prioridade: $priorityLabel",
-                    color = priorityColor,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Medium
+                TaskChip(
+                    text = priorityStyle.first,
+                    backgroundColor = priorityStyle.second,
+                    contentColor = priorityStyle.third
                 )
 
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(6.dp))
 
                 Text(
                     text = status,
