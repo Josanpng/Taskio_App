@@ -256,7 +256,9 @@ Os filtros permitem visualizar determinados grupos de tarefas.
 - Atrasadas.
 - Concluídas.
 
-### 14.2. Filtros por prioridade
+### 14.2. Filtros por prioridade (histórico até v1.0.1)
+
+> A partir da v1.0.2, o filtro específico por prioridade foi removido da interface. As opções abaixo são mantidas exclusivamente como registro das versões anteriores.
 
 - Todas as prioridades.
 - Alta.
@@ -275,9 +277,9 @@ O TaskIO permite organizar a apresentação das tarefas por critérios como prio
 
 A ordenação modifica a sequência de apresentação, sem alterar as informações cadastradas.
 
-A ordenação por prioridade considera a importância atribuída às atividades.
+Na v1.0.2, a ordenação por prioridade apresenta primeiro as tarefas de prioridade alta, seguidas pelas prioridades média e baixa.
 
-A ordenação por vencimento auxilia na identificação dos prazos mais próximos.
+Na v1.0.2, a ordenação por vencimento apresenta os prazos mais próximos primeiro. Tarefas sem vencimento são apresentadas ao final da lista.
 
 ## 16. Calendário
 
@@ -467,3 +469,25 @@ Tarefas sem vencimento permanecem disponíveis na lista principal e nas estatís
 Usuários da versão v1.0.0 podem instalar o APK v1.0.1 sobre a instalação existente, sem desinstalar o aplicativo anterior.
 
 A atualização foi homologada com preservação das tarefas cadastradas.
+
+---
+
+## Alterações na interface da v1.0.2
+
+Os cartões da tela principal passaram a apresentar a descrição e a categoria da tarefa quando preenchidas.
+
+As cores dos cartões estão associadas às prioridades alta, média e baixa.
+
+O painel Refinar lista foi removido para simplificar a interface.
+
+Na versão atual, utilize:
+
+- Os filtros superiores para selecionar tarefas por situação.
+- O campo de pesquisa para localizar tarefas pelo título.
+- O controle de ordenação superior para alternar entre prioridade e vencimento.
+
+O filtro específico por prioridade e as opções adicionais de ordenação das versões anteriores não estão disponíveis na v1.0.2.
+
+O calendário mantém as visualizações mensal e semanal, com cartões e ícones de conclusão padronizados.
+
+Usuários da v1.0.1 podem atualizar o aplicativo sem desinstalar a versão anterior.

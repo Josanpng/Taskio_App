@@ -654,3 +654,30 @@ Foram confirmados:
 - Integridade do artefato após a homologação.
 
 A versão anterior e sua tag devem permanecer preservadas.
+
+---
+
+## Distribuição v1.0.2
+
+| Propriedade | Valor |
+| --- | --- |
+| Version Code | 3 |
+| Version Name | 1.0.2 |
+| Application ID | com.example.taskio_app |
+| Minimum SDK | 24 |
+| Target SDK | 37 |
+| Certificado | Original preservado |
+| Assinatura | APK Signature Scheme v2/v3 |
+| Otimização Release | Desabilitada |
+| APK | TaskIO-v1.0.2-release.apk |
+| Tamanho | 19.736.125 bytes |
+
+SHA-256:
+
+`4E540F329DA9DBD5AEA24B0C1E23DD24D936D0994EF8DEF9DBF6BE7B5DF975F4`
+
+A atualização sobre a v1.0.1 foi aprovada em 20/20 verificações Release.
+
+O artefato foi compilado a partir do merge 5c26f0c, com a alteração de versionamento posteriormente registrada no commit de distribuição.
+
+As versões anteriores permanecem preservadas.

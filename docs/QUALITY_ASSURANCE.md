@@ -538,3 +538,45 @@ O total não representa 75 novos casos de teste distintos em relação à versã
 - Compatibilidade em runtime com páginas de memória de 16 KiB ainda não homologada.
 - Permanecem oportunidades de melhoria de contraste visual.
 - Não foi estabelecida uma métrica percentual de cobertura de código.
+
+---
+
+## Homologação da v1.0.2
+
+### Rastreabilidade
+
+- Pull Request: #19.
+- Commit homologado: 68228f1.
+- Merge na main: 5c26f0c.
+- Git Tree: 58b5ca830c40d6a9b935f07c94db000af122e809.
+
+### Resultados
+
+| Categoria | Aprovados |
+| --- | ---: |
+| Testes unitários | 29/29 |
+| Testes instrumentados | 28/28 |
+| Apresentação dos cartões | 12/12 |
+| Pesquisa, filtros e ordenação | 10/10 |
+| Gerenciamento de tarefas | 7/7 |
+| Calendário | 9/9 |
+| Regressão visual e integração | 6/6 |
+| Verificações Release | 20/20 |
+| Total | 121/121 |
+
+Android Lint: 29 ocorrências em cada variante, sem novos tipos de ocorrência identificados na homologação do PR #19.
+
+A atualização Release foi realizada sobre a v1.0.1, preservando os dados e o certificado digital.
+
+Os testes funcionais foram registrados mediante confirmação manual.
+
+### Balanço acumulado
+
+| Etapa | Verificações aprovadas |
+| --- | ---: |
+| v1.0.0 | 160 |
+| v1.0.1 | 75 |
+| v1.0.2 | 121 |
+| Total acumulado | 356 |
+
+O total inclui regressões realizadas em diferentes versões e não representa 356 casos de teste distintos.

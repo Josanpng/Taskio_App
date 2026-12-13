@@ -2,6 +2,69 @@
 
 Este documento registra as principais alterações realizadas nas versões distribuídas do aplicativo.
 
+## v1.0.2 — 13/12/2026 (homologada)
+
+### Melhorias
+
+- Exibição de descrição e categoria nos cartões de tarefas.
+- Campos opcionais exibidos somente quando preenchidos.
+- Cores de fundo associadas às prioridades.
+- Padronização dos cartões da lista e do calendário.
+- Padronização dos ícones de conclusão.
+- Descrições de acessibilidade dos ícones em português.
+
+### Simplificação da interface
+
+- Remoção intencional do painel Refinar lista.
+- Remoção do filtro específico por prioridade.
+- Remoção das opções adicionais de ordenação.
+- Preservação dos filtros por situação, pesquisa por título e ordenação simplificada por prioridade ou vencimento.
+
+### Homologação
+
+| Categoria | Resultado |
+| --- | ---: |
+| Testes unitários do PR #19 | 29/29 |
+| Testes instrumentados do PR #19 | 28/28 |
+| Testes funcionais Debug | 44/44 |
+| Verificações Release | 20/20 |
+| Total consolidado | 121/121 |
+
+Os resultados correspondem a diferentes etapas de homologação.
+
+### Distribuição
+
+- Version Code: 3.
+- Version Name: 1.0.2.
+- Application ID preservado.
+- Certificado digital original preservado.
+- Estrutura do banco de dados preservada.
+- Atualização sobre a v1.0.1 sem desinstalação.
+- Preservação dos dados existentes.
+- Nenhum registro encontrado no crash buffer ao final da homologação.
+
+### Artefato homologado
+
+- APK: TaskIO-v1.0.2-release.apk.
+- Tamanho: 19.736.125 bytes.
+- SHA-256: `4E540F329DA9DBD5AEA24B0C1E23DD24D936D0994EF8DEF9DBF6BE7B5DF975F4`.
+
+### Rastreabilidade
+
+- Pull Request de melhorias: #19.
+- Commit homologado: 68228f1.
+- Merge das melhorias: 5c26f0c.
+- Git Tree homologada: 58b5ca830c40d6a9b935f07c94db000af122e809.
+
+### Limitações conhecidas
+
+- Melhorias adicionais de contraste visual permanecem documentadas.
+- API 24 ainda não homologada em runtime.
+- Páginas de memória de 16 KiB ainda não homologadas em runtime.
+- Otimização Release permanece desabilitada.
+
+---
+
 ## v1.0.1 — 13/12/2026 (homologada)
 
 ### Correções

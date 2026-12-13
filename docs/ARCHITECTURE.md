@@ -346,3 +346,17 @@ Não foram introduzidas alterações na estrutura do banco de dados, nas entidad
 A arquitetura de persistência e integração reativa permaneceu preservada.
 
 A atualização Release sobre a versão anterior foi homologada sem perda de dados.
+
+---
+
+## Evolução arquitetural na v1.0.2
+
+O PR #19 introduziu alterações na camada de apresentação:
+
+- TaskCard: descrição, categoria, cores e ícones.
+- TaskListScreen: simplificação dos controles de filtragem e ordenação.
+- CalendarScreen: padronização dos cartões da agenda.
+
+Não foram introduzidas mudanças na estrutura do banco de dados, entidades, DAOs, Repository, ViewModel ou navegação.
+
+A persistência e a integração reativa foram preservadas.
