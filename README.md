@@ -6,7 +6,7 @@
 
 ### Organize suas tarefas. Acompanhe seu progresso.
 
-![Version](https://img.shields.io/badge/Versão-1.0.0-brightgreen)
+![Version](https://img.shields.io/badge/Versão-1.0.1-brightgreen)
 ![Platform](https://img.shields.io/badge/Android-API%2024%2B-green)
 ![Language](https://img.shields.io/badge/Kotlin-2.2.10-purple)
 ![UI](https://img.shields.io/badge/Jetpack-Compose-blue)
