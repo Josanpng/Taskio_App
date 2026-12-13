@@ -6,7 +6,7 @@
 
 ### Organize suas tarefas. Acompanhe seu progresso.
 
-![Version](https://img.shields.io/badge/Versão-1.0.1-brightgreen)
+![Version](https://img.shields.io/badge/Versão-1.0.2-brightgreen)
 ![Platform](https://img.shields.io/badge/Android-API%2024%2B-green)
 ![Language](https://img.shields.io/badge/Kotlin-2.2.10-purple)
 ![UI](https://img.shields.io/badge/Jetpack-Compose-blue)
@@ -55,10 +55,10 @@ componentes, versionamento, testes e distribuição de software.
 
 - Pesquisa por título.
 - Filtros por situação.
-- Filtros por prioridade.
-- Combinação de filtros.
-- Ordenação por prioridade.
-- Ordenação por data de vencimento.
+- Identificação visual das prioridades nos cartões.
+- Combinação de pesquisa por título com filtros por situação.
+- Ordenação por prioridade alta primeiro.
+- Ordenação por vencimento mais próximo.
 - Classificação automática de tarefas pendentes,
   atrasadas e concluídas.
 
@@ -380,3 +380,31 @@ A atualização sobre a v1.0.0 foi validada sem desinstalação e com preservaç
 Consulte o [histórico de versões](CHANGELOG.md) para mais informações.
 
 [Consultar releases oficiais](https://github.com/Josanpng/Taskio_App/releases)
+
+---
+
+## Atualização v1.0.2
+
+A versão v1.0.2 incorpora as melhorias do PR #19:
+
+- Descrição e categoria nos cartões de tarefas.
+- Cores associadas às prioridades.
+- Padronização dos cartões e ícones do calendário.
+- Simplificação da tela principal.
+- Preservação dos filtros por situação e da pesquisa por título.
+
+O painel Refinar lista e seus filtros adicionais foram removidos intencionalmente.
+
+### Resultados da homologação v1.0.2
+
+| Categoria | Resultado |
+| --- | ---: |
+| Testes unitários | 29/29 |
+| Testes instrumentados | 28/28 |
+| Testes funcionais Debug | 44/44 |
+| Verificações Release | 20/20 |
+| Total consolidado | 121/121 |
+
+A atualização sobre a v1.0.1 foi homologada sem desinstalação e com preservação dos dados.
+
+Consulte o [CHANGELOG](CHANGELOG.md) e os [releases oficiais](https://github.com/Josanpng/Taskio_App/releases/latest).

@@ -603,3 +603,15 @@ Esses itens permanecem como melhorias pendentes e não bloquearam os cenários f
 - Commit homologado: 9dcc01a.
 - Merge das correções: 1b86e5e.
 - Versão corretiva: v1.0.1.
+
+---
+
+## Revisão visual na v1.0.2
+
+O PR #19 introduziu melhorias nos cartões da tela principal e do calendário, incluindo novas cores e ícones.
+
+Os testes funcionais nos modos claro e escuro foram aprovados.
+
+Os BUG-010, BUG-011 e BUG-012 permanecem registrados como oportunidades de melhoria, pois não foi realizada uma auditoria quantitativa de acessibilidade.
+
+A inicialização Release foi aprovada sem reincidência observada do BUG-007.
