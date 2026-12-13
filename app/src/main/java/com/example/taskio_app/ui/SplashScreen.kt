@@ -55,7 +55,7 @@ fun SplashScreen(onFinished: () -> Unit) {
             painter = painterResource(
                 id = R.drawable.taskio_splash_icon
             ),
-            contentDescription = "Taskio",
+            contentDescription = "TaskIO",
             modifier = Modifier
                 .size(240.dp)
                 .alpha(alpha),

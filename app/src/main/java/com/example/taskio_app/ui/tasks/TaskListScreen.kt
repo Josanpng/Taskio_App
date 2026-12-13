@@ -224,7 +224,7 @@ fun TaskListScreen(
                 logo = {
                     Image(
                         painter = painterResource(R.drawable.ordem_cone_do_app),
-                        contentDescription = "Logo Taskio",
+                        contentDescription = "Logo TaskIO",
                         modifier = Modifier.height(40.dp)
                     )
                 }
