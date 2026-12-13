@@ -1,3 +1,4 @@
+
 package com.example.taskio_app.ui.tasks
 
 import androidx.compose.foundation.BorderStroke
@@ -116,18 +117,14 @@ fun TaskCard(
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-
             IconButton(
                 onClick = onToggleCompleted
             ) {
-
                 Icon(
-                    imageVector =
-                        if (isCompleted)
-                            Icons.Default.CheckCircle
-                        else
-                            Icons.Default.RadioButtonUnchecked,
-
+                    imageVector = if (isCompleted)
+                        Icons.Default.CheckCircle
+                    else
+                        Icons.Default.RadioButtonUnchecked,
                     contentDescription = "Toggle task completion"
                 )
             }
@@ -136,6 +133,7 @@ fun TaskCard(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
+                // TÍTULO E PRIORIDADE
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -146,20 +144,43 @@ fun TaskCard(
                         style = MaterialTheme.typography.titleSmall,
                         modifier = Modifier.weight(1f)
                     )
+
                     TaskChip(
                         text = priorityChip.text,
                         backgroundColor = priorityChip.backgroundColor,
                         contentColor = priorityChip.contentColor
                     )
-
                 }
 
+                // DESCRIÇÃO E CATEGORIA
+                if (task.notes.isNotBlank() || task.category.isNotBlank()) {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        if (task.notes.isNotBlank()) {
+                            Text(
+                                text = "Descrição: ${task.notes}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+
+                        if (task.category.isNotBlank()) {
+                            Text(
+                                text = "Categoria: ${task.category}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+
+                // DATA E ESTADO
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-
                     Text(
                         text = dueDateText,
                         style = MaterialTheme.typography.bodySmall,
@@ -171,37 +192,34 @@ fun TaskCard(
                         backgroundColor = statusChip.backgroundColor,
                         contentColor = statusChip.contentColor
                     )
-
                 }
-
-
             }
-
-
         }
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
-                horizontalArrangement = Arrangement.End
-            ) {
-                TextButton(onClick = onClick) {
-                    Text("Editar")
-                }
-                TextButton(onClick = onDelete) {
-                    Text("Eliminar", color = MaterialTheme.colorScheme.error)
-                }
+        // AÇÕES
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+            horizontalArrangement = Arrangement.End
+        ) {
+            TextButton(onClick = onClick) {
+                Text("Editar")
             }
+
+            TextButton(onClick = onDelete) {
+                Text(
+                    "Eliminar",
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+        }
     }
-
-
 }
 
 @Preview(showBackground = true)
 @Composable
 fun TaskCardPreview() {
-
     TaskCard(
         task = Task(
             id = 1,
