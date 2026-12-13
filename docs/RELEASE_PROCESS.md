@@ -611,3 +611,46 @@ HackSprint — Dezembro de 2026.
 [Documentação de arquitetura](ARCHITECTURE.md)
 
 [Retornar ao README](../README.md)
+
+---
+
+## Atualização corretiva v1.0.1
+
+A segunda distribuição foi preparada preservando a identidade e o certificado digital da primeira versão.
+
+| Propriedade | v1.0.0 | v1.0.1 |
+| --- | --- | --- |
+| Version Name | 1.0 | 1.0.1 |
+| Version Code | 1 | 2 |
+| Application ID | com.example.taskio_app | Inalterado |
+| Minimum SDK | 24 | 24 |
+| Target SDK | 37 | 37 |
+| Certificado | TaskIO | Mesmo certificado |
+| Otimização Release | Desabilitada | Desabilitada |
+
+### Artefato homologado
+
+- Arquivo: TaskIO-v1.0.1-release.apk.
+- Tamanho: 19.736.125 bytes.
+- Assinatura: APK Signature Scheme v2 e v3.
+- SHA-256: `5FEE1F0A8045018A762362D0865ED8D9B5A9AB7F846FB9CB12C012548AD5F157`.
+
+### Certificado
+
+Fingerprint SHA-256:
+
+`3CAC21C13CFB72E31D0EBB2541754521B854062614FB2F1FBDCD64527C41396C`
+
+### Validação da atualização
+
+O APK foi instalado sobre a versão anterior utilizando adb install -r, sem desinstalação ou limpeza dos dados.
+
+Foram confirmados:
+
+- Novo versionamento interno.
+- Inicialização bem-sucedida.
+- Preservação dos dados existentes.
+- Ausência de novos registros de crash ao final dos testes.
+- Integridade do artefato após a homologação.
+
+A versão anterior e sua tag devem permanecer preservadas.

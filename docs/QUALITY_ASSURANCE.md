@@ -466,3 +466,75 @@ Responsável pela integração e homologação: Raudinei Santos.
 HackSprint — Dezembro de 2026.
 
 [Retornar ao README](../README.md)
+
+---
+
+## Homologação complementar da v1.0.1
+
+### Rastreabilidade
+
+| Identificador | Valor |
+| --- | --- |
+| Pull Request | 17 |
+| Commit homologado | 9dcc01a |
+| Merge das correções | 1b86e5e |
+| Git Tree do PR homologado | 20a6b1e3afa5a9826336a0116c24451277f04c05 |
+| Ambiente runtime | Android API 36 |
+
+### Testes automatizados
+
+| Categoria | Executados | Aprovados |
+| --- | ---: | ---: |
+| Testes unitários | 29 | 29 |
+| Testes instrumentados | 28 | 28 |
+| Total | 57 | 57 |
+
+### Validações funcionais
+
+- Contadores nos modos claro e escuro.
+- Calendário em retrato e paisagem.
+- Rolagem vertical.
+- Separação mensal e semanal.
+- Transição entre dezembro de 2026 e janeiro de 2027.
+- Atualização reativa das estatísticas.
+- Persistência após encerramento e reabertura.
+
+### Homologação da atualização Release
+
+| ID | Verificação | Resultado |
+| --- | --- | --- |
+| UPD-01 | Certificado digital preservado | PASS |
+| UPD-02 | Atualização sem desinstalação | PASS |
+| UPD-03 | Version Code atualizado | PASS |
+| UPD-04 | Version Name atualizado | PASS |
+| UPD-05 | Inicialização Release | PASS |
+| UPD-06 | Preservação das tarefas | PASS |
+| UPD-07 | Preservação das prioridades | PASS |
+| UPD-08 | Preservação dos vencimentos e categorias | PASS |
+| UPD-09 | Preservação das estatísticas | PASS |
+| UPD-10 | Contadores no modo escuro | PASS |
+| UPD-11 | Calendário em paisagem | PASS |
+| UPD-12 | Agenda mensal e semanal | PASS |
+| UPD-13 | Criação de tarefa | PASS |
+| UPD-14 | Edição de tarefa | PASS |
+| UPD-15 | Conclusão e reabertura | PASS |
+| UPD-16 | Persistência após reinicialização | PASS |
+| UPD-17 | Exclusão de tarefa | PASS |
+| UPD-18 | Pesquisa e filtros | PASS |
+
+Resultado: 18/18 verificações aprovadas, com base nos registros automatizados e na confirmação dos testes manuais.
+
+### Resultado consolidado
+
+- 57 testes automatizados do PR #17.
+- 18 verificações de atualização Release.
+- 75 verificações aprovadas nesta consolidação.
+
+O total não representa 75 novos casos de teste distintos em relação à versão anterior.
+
+### Limitações
+
+- Compatibilidade em runtime com API 24 ainda não homologada.
+- Compatibilidade em runtime com páginas de memória de 16 KiB ainda não homologada.
+- Permanecem oportunidades de melhoria de contraste visual.
+- Não foi estabelecida uma métrica percentual de cobertura de código.
